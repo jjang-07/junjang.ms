@@ -8,7 +8,14 @@ python3 -m http.server 4173
 ```
 Then open http://localhost:4173.
 
-## Edit content
+## The home page
+`index.html` is a scroll through a 3D Oxford Square, drawn with Three.js (copied into `vendor/`, so there is nothing to install).
+- **Words:** edit `index.html`. The café menu board's text is in `js/cafe.js` (`menuBoard`).
+- **Look:** `home.css` for the page, `js/surfaces.js` for materials, `js/finish.js` for shadows, glow and color.
+- **Buildings:** `js/town.js` and `js/cafe.js`. **Camera stops:** `STOPS` in `js/scene.js`.
+- **Plain version:** the header button. It also shows when 3D isn't available or the visitor's device asks for reduced motion.
+
+## Edit the other pages
 - **Projects, email, links:** `data.js`. Add a project by copying an object in `PROJECTS`; its detail page is `project.html?p=<slug>`.
 - **Screenshots:** replace `assets/maclock.svg` / `assets/nanobite.svg` (or point `image` at a new file).
   `device: "laptop"` wants a 16:10 image; `device: "phone"` wants 390:844.
