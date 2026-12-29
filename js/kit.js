@@ -212,6 +212,8 @@ export function materials() {
     steel: W(std({ color: 0x4d4e44, roughness: 0.55, metalness: 0.3 }), { vary: 0.2 }),
     wire: see(net(true), 0x8b8a78), bars: see(net(false), 0x1d1b1a),
     glassroof: new T.MeshStandardMaterial({ color: 0xb9c0ae, roughness: 0.35, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false }),
+    alum: W(std({ color: 0x9da3a6, roughness: 0.5, metalness: 0.35 }), { vary: 0.18, patch: 1.2 }),
+    navy: W(std({ color: 0x14224a, roughness: 0.6 }), { vary: 0.12 }), gold: W(std({ color: 0xd9a521, roughness: 0.45 }), { vary: 0.08 }),
     red: W(std({ color: 0x86402f }), { vary: 0.25, grime: 0.5, bump: 0.003, size: 30 }),
     slate: W(std({ color: 0x48555a }), { vary: 0.3 }),
     metal: W(std({ color: 0x4b585b, map: seam, roughness: 0.55, metalness: 0.35 }), { vary: 0.35 }),

@@ -1,42 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="growing">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Off the clock · Jun Jang</title>
-  <meta name="description" content="Jun Jang outside of work: Oxford, music, debate and robots with friends.">
-  <meta name="theme-color" content="#f3ead8">
+  <meta name="description" content="Jun Jang outside of work. A trip from the Oxford Square to a Friday night at Bobby Holcomb Field.">
+  <meta name="theme-color" content="#1a1d33">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Libre+Caslon+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="home.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+  <script type="module" src="js/life.js"></script>
+  <noscript><style>#town, #plain-toggle { display: none }</style></noscript>
 </head>
-<body class="reading">
+<body class="trip">
+  <canvas id="town" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
   <header class="bar">
     <nav aria-label="Pages">
       <a href="index.html">Jun Jang</a>
       <a href="life.html" aria-current="page">Off the clock</a>
       <a href="writing.html">Writing</a>
     </nav>
+    <button id="plain-toggle" type="button">Plain version</button>
   </header>
+
   <main>
-    <h1>off the clock</h1>
-    <p>the stuff that doesn’t go on a resume.</p>
+    <section class="hero" data-stop="square">
+      <div class="title">
+        <h1>off the clock</h1>
+        <p>the stuff that doesn’t go on a resume.<span class="only3d"> scroll, and hold on.</span></p>
+      </div>
+    </section>
 
-    <figure>
-      <img src="assets/oxford/clock-tower.jpg" alt="The clock tower of the Lafayette County Courthouse in Oxford, Mississippi">
-      <figcaption>the courthouse on the square. photo by Carol M. Highsmith, Library of Congress</figcaption>
-    </figure>
+    <section class="stop far" data-stop="school">
+      <div class="pin"><div class="panel note">
+        <h2>oxford high</h2>
+        <p>my brother yoon and i went here. we were on the same vex robotics team, too.</p>
+      </div></div>
+    </section>
 
-    <h2>home</h2>
-    <p>i grew up in oxford, mississippi. it’s a small college town where the square is the middle of everything. my senior fall i was <a href="https://oxfordeagle.com/2025/09/27/oxfords-homecoming-king-and-queen/">homecoming king</a>.</p>
+    <section class="stop" data-stop="field">
+      <div class="pin"><div class="panel note">
+        <h2>friday night lights</h2>
+        <p>bobby holcomb field. in the fall, this is where everybody is.</p>
+      </div></div>
+    </section>
 
-    <h2>music</h2>
-    <p>it’s the thing i do when i’m not doing the rest.</p>
+    <section class="stop" data-stop="homecoming">
+      <div class="pin"><div class="panel note">
+        <h2>my favorite one was homecoming</h2>
+        <p>senior fall, september 2025. i was homecoming king. <a href="https://oxfordeagle.com/2025/09/27/oxfords-homecoming-king-and-queen/">the oxford eagle ran it</a>.</p>
+      </div></div>
+    </section>
 
-    <h2>robots with my brother</h2>
-    <p>my brother yoon and i were on the same vex robotics team at oxford high.</p>
+    <section class="stop" data-stop="lights">
+      <div class="pin"><div class="panel note">
+        <h2>and there’s music</h2>
+        <p>it’s the thing i do when i’m not doing the rest.</p>
+        <p class="next"><a href="index.html">back to the square</a> <a href="writing.html">read my writing</a></p>
+      </div></div>
+    </section>
   </main>
 </body>
 </html>

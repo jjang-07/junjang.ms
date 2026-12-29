@@ -268,7 +268,7 @@ function shopSigns(scene) {
 
 let leaves;
 // A leafy oak, grown branch by branch, with sprays of leaves on the outer twigs.
-function tree(k, M, x, z, size, seed) {
+export function tree(k, M, x, z, size, seed) {
   leaves ||= new T.MeshStandardMaterial({ roughness: 0.75, alphaTest: 0.4, alphaToCoverage: true, side: T.DoubleSide, emissive: 0x39420f, emissiveIntensity: 0.35, map: canvasTexture(256, 256, (c) => {
     const n = random(3);
     for (let i = 0; i < 95; i++) {
@@ -329,6 +329,30 @@ export function sky(scene) {
       }`,
   });
   scene.add(new T.Mesh(new T.SphereGeometry(400, 32, 20), mat));
+}
+
+// Four painted trees for woods that are always seen from far away.
+export function woodCards() {
+  const card = (seed, leafy, tint) => {
+    const mat = new T.MeshStandardMaterial({ roughness: 1, alphaTest: 0.35, alphaToCoverage: true, side: T.DoubleSide, map: canvasTexture(512, 512, (x) => {
+      const q = random(seed), tips = [];
+      x.lineCap = "round";
+      const grow = (X, Y, a, len, w, n) => {
+        const X2 = X + Math.cos(a) * len, Y2 = Y + Math.sin(a) * len;
+        x.strokeStyle = `rgb(${tint.map((c) => c * (0.55 + q() * 0.2) | 0).join()})`; x.lineWidth = w; x.beginPath(); x.moveTo(X, Y); x.lineTo(X2, Y2); x.stroke();
+        if (!n) return; tips.push([X2, Y2]);
+        for (let i = 0; i < (n > 5 ? 3 : 2 + (q() < 0.55)); i++) grow(X2, Y2, a + (q() - 0.5) * 1.5, len * (0.66 + q() * 0.2), Math.max(1.3, w * 0.62), n - 1);
+      };
+      grow(256, 512, -Math.PI / 2, 108, 17, 7);
+      for (const [X, Y] of tips) for (let i = 0; i < leafy; i++) {
+        const a = q() * 6.28, R3 = q() * 26, up = 1 - Y / 512, v = 0.55 + q() * 0.5 + up * 0.35;
+        x.fillStyle = `rgb(${tint.map((c) => c * v | 0).join()})`; x.beginPath(); x.ellipse(X + Math.cos(a) * R3, Y + Math.sin(a) * R3, 2.2 + q() * 3, 1.6 + q() * 2, a, 0, 6.3); x.fill();
+      }
+    }) });
+    mat.userData.noShadow = true;
+    return mat;
+  };
+  return [card(5, 9, [84, 98, 50]), card(18, 8, [96, 104, 52]), card(31, 7, [112, 104, 50]), card(44, 12, [66, 84, 46])];
 }
 
 // Small things that make a street feel used: benches, planters, tables outside, a flag, stadium lights.
@@ -478,26 +502,7 @@ export function buildTown(scene, M, model, street) {
   tree(k, M, 8.3, 74.4, 1.5, 313); tree(k, M, -14.5, 113, 1.9, 818);
   for (let i = 0; i < 16; i++) if (Math.abs(i - 7.5) > 1.6) shrub(-17, 0.15, 76.5 + i * 2.06, 0.4, 230);
   // Woods beyond the rooftops: painted trees on flat cards, always seen from far away
-  const card = (seed, leafy, tint) => {
-    const mat = new T.MeshStandardMaterial({ roughness: 1, alphaTest: 0.35, alphaToCoverage: true, side: T.DoubleSide, map: canvasTexture(512, 512, (x) => {
-      const q = random(seed), tips = [];
-      x.lineCap = "round";
-      const grow = (X, Y, a, len, w, n) => {
-        const X2 = X + Math.cos(a) * len, Y2 = Y + Math.sin(a) * len;
-        x.strokeStyle = `rgb(${tint.map((c) => c * (0.55 + q() * 0.2) | 0).join()})`; x.lineWidth = w; x.beginPath(); x.moveTo(X, Y); x.lineTo(X2, Y2); x.stroke();
-        if (!n) return; tips.push([X2, Y2]);
-        for (let i = 0; i < (n > 5 ? 3 : 2 + (q() < 0.55)); i++) grow(X2, Y2, a + (q() - 0.5) * 1.5, len * (0.66 + q() * 0.2), Math.max(1.3, w * 0.62), n - 1);
-      };
-      grow(256, 512, -Math.PI / 2, 108, 17, 7);
-      for (const [X, Y] of tips) for (let i = 0; i < leafy; i++) {
-        const a = q() * 6.28, R3 = q() * 26, up = 1 - Y / 512, v = 0.55 + q() * 0.5 + up * 0.35;
-        x.fillStyle = `rgb(${tint.map((c) => c * v | 0).join()})`; x.beginPath(); x.ellipse(X + Math.cos(a) * R3, Y + Math.sin(a) * R3, 2.2 + q() * 3, 1.6 + q() * 2, a, 0, 6.3); x.fill();
-      }
-    }) });
-    mat.userData.noShadow = true;
-    return mat;
-  };
-  const kinds = [card(5, 9, [84, 98, 50]), card(18, 8, [96, 104, 52]), card(31, 7, [112, 104, 50]), card(44, 12, [66, 84, 46])];
+  const kinds = woodCards();
   // Dark undergrowth behind the trunks, so no bright gap shows at the horizon
   k.add(new T.MeshStandardMaterial({ color: 0x23231c, roughness: 1, side: T.BackSide }), new T.CylinderGeometry(255, 255, 12, 64, 1, true), new T.Matrix4().makeScale(1, 1, 1.1).setPosition(0, 3, 25));
   for (let i = 0; i < 900; i++) {

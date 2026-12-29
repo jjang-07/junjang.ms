@@ -9,7 +9,7 @@ bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=.0006,area_w
 S=4096; img=bpy.data.images.new("ao",S,S,float_buffer=False); img.colorspace_settings.name="Non-Color"; img.generated_color=(1,1,1,1)
 for m in me.materials:
     m.use_nodes=True; n=m.node_tree.nodes.new("ShaderNodeTexImage"); n.image=img; m.node_tree.nodes.active=n
-bpy.ops.mesh.primitive_plane_add(size=300,location=(0,0,.2)); bpy.context.object.select_set(False)
+bpy.ops.mesh.primitive_plane_add(size=700,location=(0,0,.2)); bpy.context.object.select_set(False)
 ob.select_set(True); bpy.context.view_layer.objects.active=ob
 w=bpy.data.worlds.new("w"); sc.world=w; w.light_settings.distance=2.6
 c=bpy.context.preferences.addons["cycles"].preferences; c.compute_device_type="METAL"; c.get_devices()

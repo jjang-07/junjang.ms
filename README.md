@@ -11,13 +11,16 @@ Then open http://localhost:4173.
 ## The home page
 `index.html` is a scroll through a 3D Oxford Square, drawn with Three.js (copied into `vendor/`, so there is nothing to install).
 - **Words:** edit `index.html`. The menu board, newspaper and notebook in the café are drawn in `js/cafe.js` (`menuBoard`, `newspaper`, `pages`), so change those to match.
-- **Other pages:** `life.html` (Off the clock) and `writing.html`.
+- **Off the clock:** `life.html` teleports between places as you scroll. The camera stops and the teleport are in `js/trip.js`; the Friday night field is in `js/friday.js`. To add a place, add its builder to `BUILD` and its stops to `STOPS`.
+- **Writing:** `writing.html`.
 - **Courthouse and street:** made in Blender by the scripts in `blender/` (`shapes.py` holds the shared parts). To rebuild it after a change, run these from this folder (needs [Blender](https://www.blender.org)):
   ```bash
   blender -b -P blender/courthouse.py -- /tmp/courthouse.blend
   blender -b /tmp/courthouse.blend -P blender/bake.py -- assets/models courthouse
   blender -b -P blender/street.py -- /tmp/street.blend
   blender -b /tmp/street.blend -P blender/bake.py -- assets/models street
+  blender -b -P blender/friday.py -- /tmp/friday.blend
+  blender -b /tmp/friday.blend -P blender/bake.py -- assets/models friday
   ```
 - **Look:** `home.css` for the page, `js/surfaces.js` for materials, `js/finish.js` for shadows, glow and color.
 - **Buildings:** `js/town.js` and `js/cafe.js`. **Camera stops:** `STOPS` in `js/scene.js`.

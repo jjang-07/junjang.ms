@@ -2,7 +2,8 @@
 import * as T from "three";
 import { materials } from "./kit.js";
 import { createFinish } from "./finish.js";
-import { buildTown, sky, TOWER, CAFE_AT } from "./town.js";
+import { buildTown, TOWER, CAFE_AT } from "./town.js";
+import { evening } from "./evening.js";
 import { loadModel } from "./model.js";
 import { buildCafe, TABLE, DOOR, PAPER, BOOK, SHELF } from "./cafe.js";
 
@@ -52,20 +53,8 @@ export async function start({ canvas, sections, print }) {
   renderer.shadowMap.type = T.PCFShadowMap;
 
   const scene = new T.Scene();
-  scene.fog = new T.Fog(new T.Color(0.45, 0.33, 0.44), 100, 700);
   const camera = new T.PerspectiveCamera(45, 1, 0.05, 700);
-  const hemi = new T.HemisphereLight(0xcfc4dc, 0x86695a, 1.1);
-  const sun = new T.DirectionalLight(0xffb48a, 5);
-  sun.position.set(-80, 72, 130); sun.target.position.set(0, 0, 50);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 78, bottom: -70, near: 10, far: 320 });
-  scene.add(hemi, sun, sun.target);
-
-  // Reflected light: the sky outside, and a warm room with bright windows inside
-  const bake = new T.PMREMGenerator(renderer);
-  const outside = new T.Scene(); sky(outside);
-  const ground = new T.Mesh(new T.CircleGeometry(380, 40), new T.MeshBasicMaterial({ color: 0x4a4034 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -2; outside.add(ground);
-  scene.environment = bake.fromScene(outside, 0.01, 0.1, 900).texture; scene.environmentIntensity = 1.25;
+  const { hemi, sun, bake } = evening(renderer, scene);
   const inside = new T.Scene(), block = (c, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(...c), side: T.DoubleSide })); m.position.set(x, y, z); inside.add(m); };
   block([0.035, 0.036, 0.03], 14, 4.2, 12, 0, 0.6, 0); block([0.06, 0.04, 0.028], 14, 0.1, 12, 0, -1.4, 0);
   for (const z of [-4, -1.4, 1.4, 4]) block([1.1, 0.8, 0.72], 0.1, 2.4, 2, -6.8, 0.8, z);

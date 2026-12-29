@@ -41,12 +41,21 @@ export function createFinish(renderer) {
     void main(){ vec3 s=vec3(0.); float w=0.;
       for(int i=-8;i<=8;i++){ float k=exp(-float(i*i)/26.); vec3 c=min(texture2D(map,vUv+dir*float(i)).rgb,vec3(6.)); float l=max(c.r,max(c.g,c.b)); s+=c*max(0.,l-cut)/max(l,.001)*k; w+=k; }
       gl_FragColor=vec4(s/w,1.); }`);
-  const out = pass({ map: u(main.texture), ao: u(aoB.texture), glow: u(g2.texture), shade: u(1), seed: u(0) }, `uniform sampler2D map, ao, glow; uniform float shade, seed;
+  const out = pass({ map: u(main.texture), ao: u(aoB.texture), glow: u(g2.texture), shade: u(1), seed: u(0), rush: u(0), veil: u(0), travel: u(0), aspect: u(1), mid: u(new T.Vector2(0.5, 0.5)) }, `uniform sampler2D map, ao, glow; uniform float shade, seed, rush, veil, travel, aspect; uniform vec2 mid;
     #include <common>
     #include <dithering_pars_fragment>
     void main(){
       vec3 c=texture2D(map,vUv).rgb; float a=mix(1.,texture2D(ao,vUv).x,shade), l=dot(c,vec3(.3,.6,.1));
       c*=mix(vec3(a),vec3(1.),smoothstep(.7,2.,l)); c+=texture2D(glow,vUv).rgb*.32;
+      if(rush>.001||veil>.001){ // teleport: smear outward from where the camera is heading, then streaks of light
+        vec2 d=vUv-mid; float j=rand(gl_FragCoord.xy*.013); vec3 s=vec3(0.);
+        for(int i=0;i<18;i++) s+=min(texture2D(map,vUv-d*rush*.5*(float(i)+j)/18.).rgb,vec3(5.));
+        c=mix(mix(c,s/18.,smoothstep(0.,.12,rush)),vec3(.012,.016,.04),veil);
+        vec2 e=d*vec2(aspect,1.); float r=length(e)+1e-4, a=atan(e.y,e.x)*28.;
+        for(int i=0;i<2;i++){ float id=floor(a)+float(i)*91., q=fract(a)-.5, h1=rand(vec2(id,1.3)), h2=rand(vec2(id,7.7));
+          float along=fract(log(r)*.42*(.6+h2)+h1*9.-travel*(.5+h2)), line=smoothstep(.5,0.,abs(q)/(.25+.5*h2))*smoothstep(0.,.75,along)*smoothstep(1.,.92,along);
+          c+=mix(vec3(1.5,.85,.42),vec3(.55,.75,1.5),step(.5,h2))*line*step(.35,h1)*smoothstep(.03,.6,r)*rush*rush*1.1; a=a*1.7+13.; }
+      }
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       vec3 g=gl_FragColor.rgb; float y=dot(g,vec3(.2126,.7152,.0722));
@@ -65,7 +74,7 @@ export function createFinish(renderer) {
       for (const t of [g1, g2]) t.setSize(W >> 2, H >> 2);
       aoMat.uniforms.px.value.set(1 / (W * k), 1 / (H * k)); blurMat.uniforms.px.value.copy(aoMat.uniforms.px.value);
     },
-    render(world, camera, radius) {
+    render(world, camera, radius, trip) {
       renderer.setRenderTarget(main); renderer.render(world, camera);
       const A = aoMat.uniforms;
       A.inv.value.copy(camera.projectionMatrixInverse); blurMat.uniforms.inv.value.copy(camera.projectionMatrixInverse);
@@ -74,6 +83,9 @@ export function createFinish(renderer) {
       const G = glowMat.uniforms;
       G.map.value = main.texture; G.cut.value = 0.95; G.dir.value.set(1.6 / g1.width, 0); draw(glowMat, g1);
       G.map.value = g1.texture; G.cut.value = 0; G.dir.value.set(0, 1.6 / g1.height); draw(glowMat, g2);
+      const O = out.uniforms;
+      O.rush.value = trip?.rush ?? 0; O.veil.value = trip?.veil ?? 0; O.travel.value = trip?.travel ?? 0; O.aspect.value = main.width / main.height;
+      if (trip) O.mid.value.copy(trip.mid);
       draw(out, null);
     },
   };
