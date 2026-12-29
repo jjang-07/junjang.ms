@@ -6,6 +6,7 @@ import { loadModel } from "./model.js";
 import { buildTown } from "./town.js";
 import { evening } from "./evening.js";
 import { buildFriday } from "./friday.js";
+import { buildRowan } from "./rowan.js";
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const { lerp: mix, smoothstep, clamp } = T.MathUtils;
@@ -14,12 +15,17 @@ const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 // Where the camera stands (p) and looks (l). `in` and `out` are where a teleport arrives from and leaves toward.
 const STOPS = {
   square: { world: "square", p: V(-2.5, 9, 66), l: V(0, 13.5, 0), fov: 44, out: { p: V(-4, 24, 22), l: V(0, 34, -60) } },
+  rowan: { world: "rowan", p: V(0.25, 1.75, 23), l: V(0, 4.3, 0), fov: 50, in: { p: V(0, 2.2, 84), l: V(0, 3.4, 0) } },
+  woods: { world: "rowan", p: V(-14.9, 1.7, -48), l: V(-14.6, 3.1, -78), fov: 56, out: { p: V(-15, 2.2, -86), l: V(-15, 3.4, -130) } },
   school: { world: "friday", p: V(-7, 1.9, 261), l: V(5, 7.4, 212), fov: 56, in: { p: V(-6, 14, 350), l: V(0, 8, 214) } },
   field: { world: "friday", p: V(-9, 19, 88), l: V(4, 0.5, -6), fov: 50 },
   homecoming: { world: "friday", p: V(-15, 2.1, 13), l: V(20, 5.2, -5), fov: 50 },
   lights: { world: "friday", p: V(-4, 1.7, 18), l: V(46, 25, -34), fov: 54 },
 };
-const VIA = { "school>field": [{ p: V(-8, 23, 236), l: V(0, 8, 90) }, { p: V(-9, 25, 165), l: V(2, 1, 10) }] };
+const VIA = {
+  "rowan>woods": [{ p: V(-6.5, 2.3, 16.4), l: V(-5, 3.6, -3) }, { p: V(-14, 2.2, 4), l: V(-14, 2.8, -20) }, { p: V(-15, 1.9, -18), l: V(-14.5, 2.4, -46) }],
+  "school>field": [{ p: V(-8, 23, 236), l: V(0, 8, 90) }, { p: V(-9, 25, 165), l: V(2, 1, 10) }],
+};
 
 export async function start({ canvas, sections, calm }) {
   const small = innerWidth < 800;
@@ -37,6 +43,7 @@ export async function start({ canvas, sections, calm }) {
       const town = buildTown(scene, M, court, street);
       return { scene, setTime: town.setTime, exposure: 1.4 };
     },
+    async rowan() { return buildRowan(renderer, M, await model("rowan"), small); },
     async friday() { return buildFriday(renderer, M, await model("friday"), small); },
   };
   const open = (name) => (loading[name] ||= BUILD[name]().then(async (w) => {
@@ -92,7 +99,7 @@ export async function start({ canvas, sections, calm }) {
     if (!w) { open(name); if (!shown) return false; trip.veil = 1; trip.rush = calm ? 0 : 1; } // not loaded yet: stay in the streaks
     const world = w || shown;
     renderer.toneMappingExposure = world.exposure;
-    if (world !== shown && w) { shown = w; }
+    if (world !== shown && w) { shown = w; document.documentElement.classList.toggle("daytime", !!world.day); }
     if (!world.lit) { renderer.shadowMap.needsUpdate = true; world.lit = true; }
     finish.render(world.scene, camera, 1.4, trip);
     return true;
