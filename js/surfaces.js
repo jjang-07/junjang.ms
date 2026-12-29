@@ -23,15 +23,19 @@ const f = (n) => n.toFixed(4);
 
 // vary: patchy color. grime: dirt low on walls and streaks running down.
 // bump: height of fine texture in meters, at `size` bumps per meter. wear: how much paint has rubbed off.
-export function weather(mat, { vary = 0.25, grime = 0, bump = 0, size = 30, wear = 0, patch = 0.45 } = {}) {
-  return hook(mat, `w${[vary, grime, bump, size, wear, patch]}`, (s) => {
+// shade: darken the paint where the baked shadow image (aoMap) says a spot is tucked away.
+export function weather(mat, opts = {}) {
+  const { vary = 0.25, grime = 0, bump = 0, size = 30, wear = 0, patch = 0.45, shade = false } = opts;
+  mat.userData.weather = opts;
+  return hook(mat, `w${[vary, grime, bump, size, wear, patch, shade]}`, (s) => {
     after(s, "color_fragment", `
       float blot=cloud(vWp*${f(patch)}), fine=mix(cloud(vWp*${f(patch * 9)}),.5,smoothstep(25.,75.,length(vViewPosition)));
       diffuseColor.rgb*=1.+${f(vary)}*((blot-.5)*1.5+(fine-.5)*.9);
       ${grime ? `float run=vn(vec3(vWp.x*2.6,vWp.y*.22,vWp.z*2.6))*vn(vec3(vWp.x*9.,vWp.y*.5,vWp.z*9.));
       float low=smoothstep(1.5,.0,vWp.y+blot*.8);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.47,.42),${f(grime)}*clamp(low*.8+smoothstep(.22,.62,run)*.75,0.,1.));` : ""}
-      ${wear ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06),${f(wear)}*smoothstep(.42,.62,cloud(vWp*vec3(5.,1.,5.))));` : ""}`);
+      ${wear ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06),${f(wear)}*smoothstep(.42,.62,cloud(vWp*vec3(5.,1.,5.))));` : ""}
+      ${shade ? `float tucked=1.-texture2D(aoMap,vAoMapUv).r; diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.37,.33),smoothstep(.1,1.,tucked)*(.7+.5*fine));` : ""}`);
     after(s, "roughnessmap_fragment", "roughnessFactor=clamp(roughnessFactor+(fine-.5)*.3+(blot-.5)*.2,.05,1.);");
     if (bump) after(s, "normal_fragment_maps", `
       { float fade=1.-smoothstep(6.,28.,length(vViewPosition));

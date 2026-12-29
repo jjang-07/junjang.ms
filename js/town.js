@@ -1,4 +1,5 @@
 // The Square: courthouse, the street leading to it, lamps, trees and sky.
+import { addCourthouse } from "./model.js";
 import * as T from "three";
 import { Kit, arch, rect, place, random, canvasTexture } from "./kit.js";
 
@@ -37,7 +38,10 @@ function clockFace() {
   });
 }
 
-function courthouse(k, M, scene) {
+// With the Blender model loaded, only the working clocks from here are used. Without it, this simpler version is the backup.
+function courthouse(kit, M, scene, model) {
+  const k = model ? new Kit() : kit;
+  if (model) addCourthouse(scene, M, model);
   const W = 44, H = 11.4, D = 20, F = 10;
   k.box(M.white, W, H, D, 0, 0.3, 0);
   k.box(M.walk, W + 0.5, 0.9, D + 0.5, 0, 0, 0);
@@ -361,10 +365,10 @@ function streetLife(k, M, scene, shrub) {
   }
 }
 
-export function buildTown(scene, M) {
+export function buildTown(scene, M, model) {
   const k = new Kit();
   sky(scene);
-  const hands = courthouse(k, M, scene);
+  const hands = courthouse(k, M, scene, model);
 
   // Ground, lawn, streets
   k.box(M.field, 900, 0.2, 900, 0, -0.32, 30);

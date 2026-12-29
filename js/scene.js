@@ -3,6 +3,7 @@ import * as T from "three";
 import { materials } from "./kit.js";
 import { createFinish } from "./finish.js";
 import { buildTown, sky, TOWER, CAFE_AT } from "./town.js";
+import { loadCourthouse } from "./model.js";
 import { buildCafe, TABLE } from "./cafe.js";
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -33,6 +34,8 @@ const VIA = {
 };
 
 export async function start({ canvas, sections, print }) {
+  // Add ?old to the address to see the courthouse from before Blender
+  const model = location.search.includes("old") ? null : loadCourthouse(innerWidth < 800).catch((err) => { console.warn("Using the simpler courthouse.", err); return null; });
   await Promise.all(["700 60px 'Hanken Grotesk'", "600 40px 'Hanken Grotesk'"].map((f) => document.fonts.load(f).catch(() => {})));
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = T.AgXToneMapping;
@@ -62,7 +65,7 @@ export async function start({ canvas, sections, print }) {
   const roomEnv = bake.fromScene(inside, 0.02).texture; bake.dispose();
 
   const M = materials();
-  const town = buildTown(scene, M);
+  const town = buildTown(scene, M, await model);
 
   // Laptop screen: shows whichever project is picked in the list
   const lap = document.createElement("canvas"); lap.width = 1280; lap.height = 800;
@@ -189,7 +192,7 @@ export async function start({ canvas, sections, print }) {
     aim.x += ((aim.tx || 0) - aim.x) * ease * 0.6; aim.y += ((aim.ty || 0) - aim.y) * ease * 0.6;
     const inside = pose(at);
     const moving = Math.abs(at - before) > 0.01 || Math.abs(ax - aim.x) + Math.abs(ay - aim.y) > 0.0002;
-    if (dirty || moving || inside > 0.5) { cafe.tick(now / 1000); finish.render(scene, camera, reach); dirty = false; }
+    if (W && H && (dirty || moving || inside > 0.5)) { cafe.tick(now / 1000); finish.render(scene, camera, reach); dirty = false; }
   }
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   pose(at); finish.render(scene, camera, reach);
