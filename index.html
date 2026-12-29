@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Libre+Caslon+Text&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Libre+Caslon+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="home.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script type="module" src="js/home.js"></script>
@@ -21,13 +21,23 @@
 
   <div class="shade" aria-hidden="true"></div>
   <header class="bar">
-    <nav aria-label="Primary">
-      <a href="#projects">Projects</a>
-      <a href="#experience">Experience</a>
-      <a href="resume.html">Resume</a>
+    <nav aria-label="Pages">
+      <a href="index.html" aria-current="page">Jun Jang</a>
+      <a href="life.html">Off the clock</a>
+      <a href="writing.html">Writing</a>
     </nav>
     <button id="plain-toggle" type="button">Plain version</button>
   </header>
+  <nav class="rail" aria-label="Sections">
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#awards">Awards</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#interests">Interests</a></li>
+      <li><a href="resume.html">Resume</a></li>
+    </ul>
+  </nav>
 
   <main>
     <section class="hero" data-stop="above">
@@ -74,6 +84,13 @@
       </div></div>
     </section>
 
+    <section class="stop" data-stop="who">
+      <div class="pin"><div class="panel note">
+        <h2>but who am i now?</h2>
+        <p>i left for stanford in september 2026. i’m studying computer science and electrical engineering, and i’m really interested in robots that can see, and ai that can show its reasoning.</p>
+      </div></div>
+    </section>
+
     <section class="stop" data-stop="street">
       <div class="pin"><div class="panel">
         <h2>This is where I work</h2>
@@ -106,22 +123,82 @@
 
     <section class="stop" id="experience" data-stop="experience">
       <div class="pin"><div class="panel">
-        <h2>On the menu</h2>
-        <h3>Research</h3>
-        <p>Since 2023 I’ve worked on one question: who, or what, wrote this? I worked with Dr. Thai Le and Dr. Bo Wang at the University of Mississippi, and on my own in between.</p>
-        <h3>Published, as first author</h3>
-        <ul class="lines">
-          <li><b>AAAI 2026</b> Extended abstract, spotlight talk</li>
-          <li><b>CSCI 2025</b> Paper</li>
-          <li><b>ICECET 2024</b> Paper</li>
+        <h2>Experience</h2>
+        <ul class="jobs">
+          <li>
+            <h3>Software Engineering Intern</h3>
+            <p class="at"><span>Tash (YC S26), remote</span> <span>Nov 2026 to now</span></p>
+            <p>I built the team’s knowledge base in React and TypeScript, with search that points to the exact page. I also connected two outside APIs, so trades and payments show up in one history.</p>
+          </li>
+          <li>
+            <h3>Research Intern</h3>
+            <p class="at"><span>Ole Miss, with Dr. Bo Wang</span> <span>Jun 2025 to Sep 2026</span></p>
+            <p>I designed a system where language models debate whether two texts share an author, and have to back it up with evidence from the writing.</p>
+          </li>
+          <li>
+            <h3>Independent Researcher</h3>
+            <p class="at"><span>Oxford, Mississippi</span> <span>Aug 2023 to May 2025</span></p>
+            <p>I built AI Ink, which helps K–12 teachers check whether a student wrote an essay. <a href="https://www.snexplores.org/article/ai-generated-text-style-isef">Science News Explores</a> wrote about it.</p>
+          </li>
         </ul>
-        <h3>Awards</h3>
+        <h3>Leading</h3>
         <ul class="lines">
-          <li><b>VEX Robotics</b> First of 79 teams in robot skills at SCORE Showdown, and a spot at Worlds</li>
-          <li><b>Regeneron ISEF</b> Finalist twice, with a third place NSA award</li>
-          <li><b>Debate</b> 2026 Public Forum state champion</li>
+          <li><b>Speech and Debate</b> President of a 70-member team</li>
+          <li><b>Magnolia Coding Club</b> Founder, across 10 schools</li>
+          <li><b>VEX Robotics</b> Lead coder, in C++</li>
         </ul>
         <a class="go" href="resume.html">See the full resume</a>
+      </div></div>
+    </section>
+
+    <section class="stop" id="awards" data-stop="awards">
+      <div class="pin"><div class="panel">
+        <h2>Awards</h2>
+        <ul class="lines tall">
+          <li><b>Regeneron ISEF</b> Two-time finalist, with a third place National Security Agency award in 2024</li>
+          <li><b>YC Make Something Agents Want Hackathon</b> Best Agent Communication Setup, for nanobite, in 2026</li>
+          <li><b>VEX Robotics</b> We finished first of 79 teams in robot skills at SCORE Showdown and qualified for the 2026 World Championship</li>
+          <li><b>Debate</b> 2026 Public Forum state champion, and top 36 at NSDA Nationals</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section class="stop" id="publications" data-stop="publications">
+      <div class="pin"><div class="panel">
+        <h2>Publications</h2>
+        <p>First author on all four.</p>
+        <ul class="jobs">
+          <li>
+            <h3><a href="https://ojs.aaai.org/index.php/AAAI/article/view/42225">Style-First Authorship Verification for Academic Integrity in the Generative AI Era</a></h3>
+            <p class="at"><span>AAAI, extended abstract and spotlight talk</span> <span>2026</span></p>
+          </li>
+          <li>
+            <h3>Education video on language models that debate</h3>
+            <p class="at"><span>NeurIPS, Education Resource Showcase</span> <span>2025</span></p>
+          </li>
+          <li>
+            <h3>Paper and talk</h3>
+            <p class="at"><span>CSCI</span> <span>2025</span></p>
+          </li>
+          <li>
+            <h3>Paper and talk in Sydney</h3>
+            <p class="at"><span>ICECET</span> <span>2024</span></p>
+          </li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section class="stop" id="interests" data-stop="interests">
+      <div class="pin"><div class="panel">
+        <h2>What I’m thinking about now</h2>
+        <p>My research so far has been about language. Now I’m moving toward robotics.</p>
+        <ul class="lines tall">
+          <li><b>Robots</b> Ones that can sense a place and adapt to it</li>
+          <li><b>Computer vision</b> How a machine sees well enough to act</li>
+          <li><b>Interpretable AI</b> Systems that can show their reasoning</li>
+        </ul>
+        <p>I learn best by building, so right now I’m writing a language model from scratch, one piece at a time.</p>
+        <p>If you work on any of this, <a href="mailto:junjang@stanford.edu">I’d like to hear from you</a>.</p>
       </div></div>
     </section>
 

@@ -1,10 +1,10 @@
 // The Square: courthouse, the street leading to it, lamps, trees and sky.
-import { addCourthouse } from "./model.js";
+import { addModel } from "./model.js";
 import * as T from "three";
 import { Kit, arch, rect, place, random, canvasTexture } from "./kit.js";
 
 export const TOWER = { x: 0, z: 6, clockY: 21.4, top: 27.1 };
-export const CAFE_AT = place(13, 0.15, 87, -Math.PI / 2);
+export const CAFE_AT = place(13, 0.15, 107.3, -Math.PI / 2);
 
 const r = random(42);
 
@@ -41,7 +41,7 @@ function clockFace() {
 // With the Blender model loaded, only the working clocks from here are used. Without it, this simpler version is the backup.
 function courthouse(kit, M, scene, model) {
   const k = model ? new Kit() : kit;
-  if (model) addCourthouse(scene, M, model);
+  if (model) addModel(scene, M, model);
   const W = 44, H = 11.4, D = 20, F = 10;
   k.box(M.white, W, H, D, 0, 0.3, 0);
   k.box(M.walk, W + 0.5, 0.9, D + 0.5, 0, 0, 0);
@@ -246,6 +246,26 @@ function bookstore(k, M) {
   k.add(sign, new T.PlaneGeometry(3.7, 1.02), place(1.75, 4.53, 0.26));
 }
 
+// Lettering on the real shops' doors and windows, set in this site's own type
+function shopSigns(scene) {
+  const face = "'Hanken Grotesk', Arial, sans-serif";
+  const sign = (z0, x, y, z, w, h, draw, { solid, ry = 0 } = {}) => {
+    const mat = new T.MeshStandardMaterial({ roughness: 0.6, transparent: !solid, depthWrite: !!solid, emissive: solid ? 0 : 0x9a8f80, map: canvasTexture(512, Math.round((512 * h) / w), (c, W, H) => { c.textAlign = "center"; c.textBaseline = "middle"; draw(c, W, H); }) });
+    if (!solid) mat.emissiveMap = mat.map;
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    m.applyMatrix4(place(x, y, z, ry).premultiply(place(13, 0.15, z0, -Math.PI / 2))); scene.add(m);
+  };
+  const words = (rows, color = "#f3ead8", back) => (c, W, H) => {
+    if (back) { c.fillStyle = back; c.fillRect(0, 0, W, H); }
+    c.fillStyle = color; rows.forEach(([s, size, at, italic]) => { c.font = `${italic ? "italic " : ""}700 ${size}px ${face}`; c.fillText(s, W / 2, H * at); });
+  };
+  sign(88.7, -1.75, 1.75, -0.12, 0.7, 0.4, (c, W, H) => { c.strokeStyle = "#f3ead8"; c.lineWidth = 8; c.beginPath(); c.roundRect(24, 40, W - 48, H - 80, 60); c.stroke(); words([["LULU’S", 104, 0.52]])(c, W, H); });
+  sign(88.7, 1.75, 1.75, -0.12, 0.7, 0.4, words([["Indigo’s", 122, 0.42, true], ["CLOTHING", 44, 0.76]]));
+  sign(125.3, -1.75, 1.75, -0.12, 0.7, 0.3, words([["MINA", 130, 0.5]]));
+  sign(77, -1.1, 1.65, -0.08, 0.7, 0.3, words([["STYLE", 74, 0.32], ["ASSEMBLY", 74, 0.7]]));
+  for (const ry of [0, Math.PI]) sign(88.7, 0.75, 3.15, 0.55, 0.62, 0.55, words([["Indigo’s", 112, 0.5, true]], "#4b3f78", "#ece7dc"), { solid: true, ry: Math.PI / 2 + ry });
+}
+
 let leaves;
 // A leafy oak, grown branch by branch, with sprays of leaves on the outer twigs.
 function tree(k, M, x, z, size, seed) {
@@ -314,7 +334,7 @@ export function sky(scene) {
 // Small things that make a street feel used: benches, planters, tables outside, a flag, stadium lights.
 function streetLife(k, M, scene, shrub) {
   const y = 0.15;
-  for (const [s, z] of [[-1, 46], [-1, 58], [1, 60], [-1, 88], [-1, 102], [1, 112]]) {
+  for (const [s, z] of [[-1, 43.6], [1, 52.2]]) {
     k.at(place(s * 10.9, y, z, (-s * Math.PI) / 2), () => {
       for (let i = 0; i < 4; i++) k.box(M.wood, 1.7, 0.04, 0.09, 0, 0.44, -0.17 + i * 0.12);
       for (let i = 0; i < 3; i++) k.box(M.wood, 1.7, 0.09, 0.035, 0, 0.56 + i * 0.13, -0.25 - i * 0.025);
@@ -322,7 +342,7 @@ function streetLife(k, M, scene, shrub) {
     });
     k.cyl(M.dark, 0.25, 0.22, 0.85, s * 10.6, y, z + 1.7, 16); k.cyl(M.iron, 0.28, 0.28, 0.06, s * 10.6, y + 0.85, z + 1.7, 16);
   }
-  for (const [s, z] of [[-1, 41], [-1, 52.5], [-1, 65], [1, 54.6], [1, 66], [-1, 85.5], [-1, 97], [-1, 110], [1, 108]]) {
+  for (const [s, z] of [[-1, 40.6], [-1, 46.2], [1, 62.6], [1, 96.4], [1, 113.9]]) {
     k.box(M.trim, 1.1, 0.5, 0.55, s * 10.5, y, z); k.box(M.trim, 1.2, 0.07, 0.65, s * 10.5, y + 0.48, z);
     shrub(s * 10.5 - 0.22, y + 0.46, z, 0.26, 130); shrub(s * 10.5 + 0.24, y + 0.46, z, 0.24, 130);
   }
@@ -332,16 +352,16 @@ function streetLife(k, M, scene, shrub) {
     for (const a of [-0.14, 0.14]) { k.box(M.iron, 0.025, 0.45, 0.025, a, 0, 0.14); k.box(M.iron, 0.025, 0.88, 0.025, a, 0, -0.16); }
     for (const h of [0.62, 0.72, 0.82]) k.box(M.iron, 0.32, 0.035, 0.02, 0, h, -0.16);
   });
-  for (const z of [38.4, 41.6, 44.8, 48, 51]) {
+  for (const z of [38, 41, 43.9, 46.8, 49]) {
     const x = 11.5;
     k.cyl(M.iron, 0.25, 0.28, 0.03, x, y, z, 20); k.cyl(M.iron, 0.03, 0.03, 0.7, x, y, z, 10); k.cyl(M.cream, 0.4, 0.4, 0.035, x, y + 0.7, z, 32);
     chair(x, z - 0.72, 0); chair(x, z + 0.72, Math.PI);
     for (const e of [-0.2, 0.2]) { k.cyl(M.white, 0.13, 0.09, 0.018, x, y + 0.737, z + e, 24); k.cyl(M.glassCar, 0.03, 0.025, 0.11, x + 0.2, y + 0.737, z + e * 0.7, 12); }
     k.cyl(M.bulb, 0.025, 0.025, 0.07, x - 0.14, y + 0.74, z, 10);
   }
-  for (let run = 0; run < 5; run++) for (let i = 0; i < 9; i++) {
-    const t = i / 8, z = 36.6 + run * 3.25 + t * 3.25, h = y + 3.55 - Math.sin(t * Math.PI) * 0.32;
-    k.add(M.bulb, new T.SphereGeometry(0.042, 8, 6), place(10.55, h, z)); k.box(M.dark, 0.012, 0.012, 0.42, 10.55, h + 0.05, z);
+  for (let run = 0; run < 4; run++) for (let i = 0; i < 9; i++) {
+    const t = i / 8, z = 36.6 + run * 3.25 + t * 3.25, h = y + 3.2 - Math.sin(t * Math.PI) * 0.32;
+    k.add(M.bulb, new T.SphereGeometry(0.042, 8, 6), place(10.75, h, z)); k.box(M.dark, 0.012, 0.012, 0.42, 10.75, h + 0.05, z);
   }
   // Flag in front of the courthouse
   k.cyl(M.post, 0.045, 0.07, 10, 5.4, 0.2, 18.4, 12); k.add(M.trim, new T.SphereGeometry(0.1, 12, 8), place(5.4, 10.25, 18.4));
@@ -365,33 +385,33 @@ function streetLife(k, M, scene, shrub) {
   }
 }
 
-export function buildTown(scene, M, model) {
+export function buildTown(scene, M, model, street) {
   const k = new Kit();
   sky(scene);
   const hands = courthouse(k, M, scene, model);
 
   // Ground, lawn, streets
   k.box(M.field, 900, 0.2, 900, 0, -0.32, 30);
-  k.box(M.asphalt, 176, 0.2, 200, 0, -0.2, 42);
+  k.box(M.asphalt, 176, 0.2, 222, 0, -0.2, 53);
   const lawn = new T.Shape(), X = 29, Z = 24.5, R = 17;
   lawn.moveTo(-X + R, -Z); lawn.lineTo(X - R, -Z); lawn.quadraticCurveTo(X, -Z, X, -Z + R); lawn.lineTo(X, Z - R); lawn.quadraticCurveTo(X, Z, X - R, Z); lawn.lineTo(-X + R, Z); lawn.quadraticCurveTo(-X, Z, -X, Z - R); lawn.lineTo(-X, -Z + R); lawn.quadraticCurveTo(-X, -Z, -X + R, -Z);
   const lay = (mat, s, y, depth) => k.add(mat, new T.ExtrudeGeometry(lawn, { depth, bevelEnabled: false }), new T.Matrix4().makeScale(s, 1, s).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)).setPosition(0, y, 2));
   lay(M.walk, 1.05, 0, 0.18); lay(M.lawn, 1, 0.1, 0.12);
   k.box(M.walk, 6, 0.06, 7.5, 0, 0.2, 19);
-  const MONROE = [71, 81]; // the cross street, as on the real North Lamar
+  const MONROE = [64, 72]; // the cross street, as on the real North Lamar
   const block = (z) => z < MONROE[0] - 1 || z > MONROE[1] + 1;
   for (const s of [-1, 1]) {
-    k.box(M.walk, 6, 0.15, 35, s * 13, 0, 53.5);
-    k.box(M.walk, 6, 0.15, 46, s * 13, 0, 104);
-    for (const [len, z] of [[34, 53], [46, 105]]) k.box(M.yellow, 0.13, 0.012, len, s * 0.17, 0, z);
-    for (let z = 41; z < 126; z += 3.1) if (block(z)) k.box(M.paint, 4.6, 0.012, 0.1, s * 7.7, 0, z, 0, s * 0.5);
+    k.box(M.walk, 6, 0.15, 28, s * 13, 0, 50);
+    k.box(M.walk, 6, 0.15, 62, s * 13, 0, 103);
+    for (const [len, z] of [[26, 49], [58, 104]]) k.box(M.yellow, 0.13, 0.012, len, s * 0.17, 0, z);
+    for (let z = 41; z < 134; z += 3.1) if (block(z)) k.box(M.paint, 4.6, 0.012, 0.1, s * 7.7, 0, z, 0, s * 0.5);
   }
-  for (const z of [33.5, 70, 82]) for (let x = -9; x < 9.5; x += 1.3) k.box(M.paint, 0.62, 0.014, 2.6, x, 0, z);
-  k.cyl(M.iron, 0.04, 0.05, 3.1, -9.6, 0, 71.6, 8);
-  k.box(M.dark, 1.5, 0.3, 0.03, -9.6, 3, 71.6);
+  for (const z of [33.5, 62.6, 73.4]) for (let x = -9; x < 9.5; x += 1.3) k.box(M.paint, 0.62, 0.014, 2.6, x, 0, z);
+  k.cyl(M.iron, 0.04, 0.05, 3.1, -9.6, 0, 64.6, 8);
+  k.box(M.dark, 1.5, 0.3, 0.03, -9.6, 3, 64.6);
   k.add(new T.MeshStandardMaterial({ map: canvasTexture(512, 96, (x) => {
     x.fillStyle = "#1f6b45"; x.fillRect(0, 0, 512, 96); x.fillStyle = "#f4f1e6"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "600 62px 'Hanken Grotesk', Arial"; x.fillText("Monroe Ave", 256, 51);
-  }), roughness: 0.6 }), new T.PlaneGeometry(1.5, 0.28), place(-9.6, 3.15, 71.63));
+  }), roughness: 0.6 }), new T.PlaneGeometry(1.5, 0.28), place(-9.6, 3.15, 64.63));
 
   // Main street. The café sits in the gap on the right.
   const row = (side, list) => {
@@ -401,12 +421,21 @@ export function buildTown(scene, M, model) {
       z += o.w;
     }
   };
-  row(-1, [{ w: 11, books: true }, { w: 24, wall: M.brick, gallery: "dark" }, { w: 10, gap: true }, { w: 14, wall: M.white, h: 9.6, round: true, awning: M.slate }, { w: 18, wall: M.brickDark, gallery: "white" }, { w: 14, wall: M.cream, h: 8 }]);
-  row(1, [{ w: 17, wall: M.white, h: 9.2, gallery: "white" }, { w: 18, wall: M.brick, h: 12.4, floors: 3, curved: true, awning: M.slate }, { w: 10, gap: true }, { w: 12, gap: true }, { w: 17, wall: M.brickDark, h: 11.6, floors: 3, curved: true }, { w: 17, wall: M.red, gallery: "dark" }]);
+  // Square Books really sits across the courthouse lawn. It's brought around the corner so the walk passes it.
+  row(-1, [{ w: 11, books: true }]);
+  if (street) addModel(scene, M, street); // the real block, built in Blender from Street View
+  else {
+    row(-1, [{ w: 11, gap: true }, { w: 17, wall: M.brick, gallery: "white" }, { w: 11, gap: true }, { w: 34, wall: M.brick, gallery: "white" }]);
+    const three = { w: 12.6, h: 12, floors: 3, curved: true };
+    row(1, [{ w: 18, wall: M.cream, h: 11, floors: 3, gallery: "white" }, { w: 10, h: 12.2, floors: 3, curved: true, round: true }, { w: 8, gap: true }, { w: 10, wall: M.white, h: 7.7, gallery: "white" }, { w: 0.4, gap: true }, three, { w: 24, gap: true }, three]);
+  }
+  // Lawn in front of the county building
+  k.box(M.lawn, 3, 0.17, 34, -17.5, 0, 92);
+  if (street) shopSigns(scene);
 
   // Parked cars, nose-in like the real Square. The café's own spots stay empty for the camera.
-  for (const s of [-1, 1]) for (let z = 42.5; z < 124; z += 3.1) {
-    if (!block(z - 2) || !block(z + 2) || r() < 0.3 || (s > 0 && (z > 80 || z < 57))) continue;
+  for (const s of [-1, 1]) for (let z = 42.5; z < 132; z += 3.1) {
+    if (!block(z - 2) || !block(z + 2) || r() < 0.3 || (s > 0 && ((z > 90 && z < 121) || z < 57)) || (s < 0 && z > 102 && z < 116)) continue;
     car(k, M, s * 7.5, z, s > 0 ? 0.5 : Math.PI - 0.5);
   }
   for (const s of [-1, 1]) for (let z = -22; z < 20; z += 3.2) if (r() < 0.7) car(k, M, s * 41.5, z, s > 0 ? 0 : Math.PI);
@@ -441,6 +470,13 @@ export function buildTown(scene, M, model) {
   };
   for (let i = 0; i < 26; i++) shrub((i % 2 ? 1 : -1) * (8 + r() * 14), 0.35, 11.8 + r() * 1.3, 0.5 + r() * 0.5);
   streetLife(k, M, scene, shrub);
+  // The planted beds and small trees along North Lamar, and hedges by the county building
+  for (const [z, len] of [[74.4, 2.6], [117.6, 3.6]]) {
+    k.box(M.walk, 3.4, 0.16, len, 8.1, 0, z); k.box(M.bark, 3.1, 0.17, len - 0.3, 8.1, 0, z);
+    for (let i = 0; i < 7; i++) shrub(6.9 + (i % 4) * 0.8, 0.12, z + (i < 4 ? -0.6 : 0.6), 0.26 + r() * 0.12, 170);
+  }
+  tree(k, M, 8.3, 74.4, 1.5, 313); tree(k, M, -14.5, 113, 1.9, 818);
+  for (let i = 0; i < 16; i++) if (Math.abs(i - 7.5) > 1.6) shrub(-17, 0.15, 76.5 + i * 2.06, 0.4, 230);
   // Woods beyond the rooftops: painted trees on flat cards, always seen from far away
   const card = (seed, leafy, tint) => {
     const mat = new T.MeshStandardMaterial({ roughness: 1, alphaTest: 0.35, alphaToCoverage: true, side: T.DoubleSide, map: canvasTexture(512, 512, (x) => {
@@ -486,7 +522,7 @@ export function buildTown(scene, M, model) {
     const s = new T.Sprite(glow); s.position.set(x, 4, z); s.scale.setScalar(2.7); scene.add(s);
     k.add(pool, new T.PlaneGeometry(8, 8), new T.Matrix4().makeRotationX(-Math.PI / 2).setPosition(x, 0.19, z));
   };
-  for (const s of [-1, 1]) { for (const z of [39, 50, 61, 69, 83, 94.5, 106, 118]) lamp(s * 9.7, z); lamp(s * 6.5, 21); lamp(s * 20, 21); lamp(s * 32, 12); }
+  for (const s of [-1, 1]) { for (const z of [39, 50, 61.5, 75, 86, 97, 115.5, 127]) lamp(s * 9.7, z); lamp(s * 6.5, 21); lamp(s * 20, 21); lamp(s * 32, 12); }
 
   k.build(scene);
   return {

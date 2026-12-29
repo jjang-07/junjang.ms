@@ -9,10 +9,23 @@ let scene, loading;
 const tell = () => { $("#oxford-time").textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }); };
 tell(); setInterval(tell, 10000);
 
-/* ---------- Shadow behind the words, until the clock scrolls away ---------- */
-const clock = $("[data-stop=clock]");
-const shade = () => root.classList.toggle("growing", clock.getBoundingClientRect().bottom > innerHeight * 0.55);
+/* ---------- Shadow behind the words, until the walk reaches the café ---------- */
+const growing = $("[data-stop=who]");
+const shade = () => root.classList.toggle("growing", growing.getBoundingClientRect().bottom > innerHeight * 0.55);
 addEventListener("scroll", shade, { passive: true }); addEventListener("resize", shade); shade();
+
+/* ---------- Side bar: mark the section on screen ---------- */
+const rail = [...document.querySelectorAll(".rail a[href^='#']")].map((a) => [a, $(a.getAttribute("href"))]);
+const mark = () => {
+  const now = rail.filter(([, el]) => el.getBoundingClientRect().top < innerHeight * 0.5).pop();
+  for (const [a, el] of rail) {
+    const on = now && el === now[1] && $(".last").getBoundingClientRect().top > innerHeight * 0.5;
+    if (on === a.hasAttribute("aria-current")) continue;
+    on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+    const bar = a.closest("ul"); if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 40, behavior: "smooth" });
+  }
+};
+addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 
 /* ---------- Project list drives the laptop screen ---------- */
 const projects = [...document.querySelectorAll("[data-project]")];

@@ -1,6 +1,6 @@
 # Bakes soft shadows (how hidden each spot is) into one image and packs the model into a small binary file.
 import bpy, sys, math, time, json, gzip, numpy as np
-out=sys.argv[sys.argv.index("--")+1]; ob=bpy.data.objects["courthouse"]; sc=bpy.context.scene
+out,name=sys.argv[sys.argv.index("--")+1:][:2]; ob=bpy.data.objects[name]; sc=bpy.context.scene
 bpy.context.view_layer.objects.active=ob; ob.select_set(True)
 bpy.ops.object.modifier_apply(modifier="wn")
 me=ob.data; uv=me.uv_layers.new(name="ao"); t=time.time()
@@ -17,7 +17,7 @@ for q in c.devices: q.use=q.type=="METAL"
 sc.render.engine="CYCLES"; sc.cycles.device="GPU"; sc.cycles.samples=128; sc.render.bake.margin=6
 t=time.time(); bpy.ops.object.bake(type="AO"); print("BAKE",round(time.time()-t,1),"s")
 sc.render.image_settings.file_format="WEBP"; sc.render.image_settings.color_mode="RGB"; sc.render.image_settings.quality=72; sc.view_settings.view_transform="Raw"
-img.save_render(out+"/courthouse-shade.webp",scene=sc); img.scale(S//2,S//2); img.save_render(out+"/courthouse-shade-small.webp",scene=sc)  # small one for phones
+img.save_render(out+f"/{name}-shade.webp",scene=sc); img.scale(S//2,S//2); img.save_render(out+f"/{name}-shade-small.webp",scene=sc)  # small one for phones
 # ---- pack: position 3x16 bit, normal 3x8 bit, image position 2x16 bit, triangles by material
 me=ob.data; me.calc_loop_triangles(); nl=len(me.loops); nt=len(me.loop_triangles)
 co=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get("co",co); co=co.reshape(-1,3)[:, [0,2,1]]*np.array([1,1,-1],np.float32)
@@ -36,5 +36,5 @@ first=np.full(len(ix),-1,np.int64); seen,pos=np.unique(idx,return_index=True); r
 src=ix[seen[np.argsort(pos)]]; P,N,U=P[src],N[src],U[src]; n=len(src)
 pad=lambda a,w: np.concatenate([a,np.zeros((len(a),w-a.shape[1]),a.dtype)],1)
 head=json.dumps({"n":n,"i":len(idx),"lo":[float(x) for x in lo],"size":size,"groups":groups}).encode(); head+=b" "*(-(len(head)+4)%4)
-open(out+"/courthouse.bin","wb").write(gzip.compress(len(head).to_bytes(4,"little")+head+pad(P,4).tobytes()+U.tobytes()+pad(N,4).tobytes()+idx.tobytes(), 9, mtime=0))
+open(out+f"/{name}.bin","wb").write(gzip.compress(len(head).to_bytes(4,"little")+head+pad(P,4).tobytes()+U.tobytes()+pad(N,4).tobytes()+idx.tobytes(), 9, mtime=0))
 print("VERTS",n,"TRIS",len(idx)//3)

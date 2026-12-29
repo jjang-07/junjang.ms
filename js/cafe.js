@@ -5,6 +5,8 @@ import { Kit, place, rect, random, canvasTexture, wood } from "./kit.js";
 import { weather } from "./surfaces.js";
 
 export const TABLE = { x: 2.5, y: 0.76, z: -4.3 };
+export const DOOR = 1.75; // the real shop has two orange doors; this is the one that opens
+export const PAPER = { x: 1.9, z: -8.6 }, BOOK = { x: -1.5, z: -8.3 }, SHELF = { x: 4.15, z: -13.75 };
 
 const std = (o) => new T.MeshStandardMaterial({ roughness: 0.8, ...o });
 
@@ -22,13 +24,59 @@ function menuBoard() {
       text(x, title, X, 170, H, gold);
       rows.forEach(([a, b], i) => { text(x, a, X, 300 + i * 178, B, cream); text(x, b, X, 358 + i * 178, "400 36px 'Hanken Grotesk', Arial, sans-serif", "#b9ae98"); });
     };
-    col(90, "Research", [["Ole Miss, Dr. Bo Wang", "2025 to 2026"], ["Independent", "2023 to 2025"], ["Ole Miss, Dr. Thai Le", "2023 to 2024"]]);
-    col(770, "Published", [["AAAI 2026", "extended abstract"], ["CSCI 2025", "paper"], ["ICECET 2024", "paper"]]);
-    col(1400, "Awards", [["VEX Robot Skills, 1st of 79", "SCORE Showdown, 2026"], ["Regeneron ISEF", "finalist, twice"], ["Public Forum Debate", "2026 state champion"]]);
+    col(90, "Work", [["Tash (YC S26)", "software engineering, 2026 to now"], ["Ole Miss, Dr. Bo Wang", "research, 2025 to 2026"], ["AI Ink", "independent research, 2023 to 2025"]]);
+    col(800, "Leading", [["Speech and Debate", "president"], ["Magnolia Coding Club", "founder"], ["VEX Robotics", "lead coder"]]);
+    col(1430, "Studying", [["Stanford", "since September 2026"], ["Computer science", "and electrical engineering"]]);
   });
 }
 
-export function buildCafe(scene, M, at, { screen, env }) {
+const serif = "'Libre Caslon Text', Georgia, serif";
+// Writes words left to right and wraps them. Returns where the next line would go.
+function wrap(x, s, X, Y, w, lh) {
+  let line = "";
+  for (const word of s.split(" ")) { if (line && x.measureText(line + word).width > w) { x.fillText(line, X, Y); Y += lh; line = ""; } line += word + " "; }
+  x.fillText(line, X, Y); return Y + lh;
+}
+function oldPaper(x, W, H, color) {
+  x.fillStyle = color; x.fillRect(0, 0, W, H);
+  const q = random(9);
+  for (let i = 0; i < 5200; i++) { x.fillStyle = `rgba(${q() < 0.5 ? "90,64,34" : "255,250,235"},${q() * 0.07})`; x.fillRect(q() * W, q() * H, 2 + q() * 9, 1 + q() * 2); }
+}
+// The front page. Everything on it is a real publication; keep it in step with #publications in index.html.
+function newspaper() {
+  return canvasTexture(2000, 1440, (x, W, H) => {
+    oldPaper(x, W, H, "#dfd3b8"); x.fillStyle = x.strokeStyle = "#1f1a15"; x.textBaseline = "alphabetic";
+    x.textAlign = "center"; x.font = `700 132px ${serif}`; x.fillText("Publications", W / 2, 160);
+    const rule = (y, h) => x.fillRect(70, y, W - 140, h); rule(202, 6); rule(214, 2); rule(276, 2);
+    x.font = `400 34px ${serif}`; x.fillText("Jun Jang, first author", W / 2, 257); x.textAlign = "left"; x.fillText("2024 to 2026", 74, 257); x.textAlign = "right"; x.fillText("Oxford, Mississippi", W - 74, 257);
+    x.textAlign = "left"; x.font = `700 84px ${serif}`;
+    let y = wrap(x, "Style-First Authorship Verification for Academic Integrity in the Generative AI Era", 74, 382, 1130, 96);
+    x.font = `700 38px ${serif}`; x.fillText("AAAI 2026, extended abstract and spotlight talk", 74, y - 6); y += 62;
+    x.font = `400 36px ${serif}`;
+    y = wrap(x, "Most detectors score one essay at a time. This work compares a new essay with a student’s earlier writing, using patterns of style such as sentence structure and parts of speech.", 74, y, 530, 50);
+    wrap(x, "Written with Thai Le and Bo Wang. The abstract ran in volume 40 of the conference proceedings, and the talk was one of about 11 percent chosen for the spotlight.", 666, 868, 530, 50);
+    x.fillRect(1262, 310, 2, 1060);
+    const story = (Y, head, sub, body) => { x.font = `700 54px ${serif}`; Y = wrap(x, head, 1310, Y, 620, 62); x.font = `700 33px ${serif}`; Y = wrap(x, sub, 1310, Y - 4, 620, 44); x.font = `400 33px ${serif}`; return wrap(x, body, 1310, Y + 6, 620, 45); };
+    y = story(372, "Agents in debate, on video", "NeurIPS 2025, Education Resource Showcase", "A video that teaches how language models can argue a question out."); x.fillRect(1310, y - 12, 620, 2);
+    y = story(y + 62, "Paper and talk at CSCI", "CSCI 2025", "A first-author paper, presented in person."); x.fillRect(1310, y - 12, 620, 2);
+    story(y + 62, "First paper, in Sydney", "ICECET 2024", "A first-author paper and talk in Sydney, Australia.");
+    x.fillStyle = "rgba(60,40,20,.13)"; x.fillRect(W / 2 - 3, 0, 5, H);
+  });
+}
+// The open notebook. Keep it in step with #interests in index.html.
+function pages() {
+  return canvasTexture(1800, 1240, (x, W, H) => {
+    oldPaper(x, W, H, "#eee4cd"); x.fillStyle = "#2a1d16";
+    const g = x.createLinearGradient(W / 2 - 130, 0, W / 2 + 130, 0); g.addColorStop(0, "rgba(60,40,20,0)"); g.addColorStop(0.5, "rgba(60,40,20,.42)"); g.addColorStop(1, "rgba(60,40,20,0)");
+    x.font = `700 74px ${serif}`; x.fillText("What I’m into", 100, 170); x.fillText("Right now", 1010, 170);
+    const part = (X, Y, head, body) => { x.font = `700 44px ${serif}`; x.fillText(head, X, Y); x.font = `400 38px ${serif}`; return wrap(x, body, X, Y + 58, 690, 54) + 46; };
+    let y = part(100, 300, "Robots", "Ones that can sense a place and adapt to it."); y = part(100, y, "Computer vision", "How a machine sees well enough to act."); part(100, y, "Interpretable AI", "Systems that can show their reasoning.");
+    y = part(1010, 300, "Learning by building", "Writing a language model from scratch, one piece at a time."); y = part(1010, y, "Making it make sense", "Explaining technical ideas so anyone can follow them."); 
+    x.fillStyle = g; x.fillRect(W / 2 - 130, 0, 260, H);
+  });
+}
+
+export function buildCafe(scene, M, at, { screen, env, street }) {
   const k = new Kit(), r = random(17), root = new T.Group();
   root.applyMatrix4(at); scene.add(root);
   const W = 12, D = 14, H = 4.2;
@@ -65,8 +113,6 @@ export function buildCafe(scene, M, at, { screen, env }) {
     const holes = [-2.6, -5.6, -8.6], X = -W / 2 + 0.1;
     k.box(C.wall, 0.2, 0.75, D, X, 0, -D / 2); k.box(C.wall, 0.2, H - 3.15, D, X, 3.15, -D / 2);
     [[0, -1.8], [-3.4, -4.8], [-6.4, -7.8], [-9.4, -D]].forEach(([p, q]) => k.box(C.wall, 0.2, 2.4, p - q, X, 0.75, (p + q) / 2));
-    k.box(M.brickDark, 0.1, 0.75, D, X - 0.12, 0, -D / 2); k.box(M.brickDark, 0.1, H - 3.15, D, X - 0.12, 3.15, -D / 2);
-    [[0, -1.8], [-3.4, -4.8], [-6.4, -7.8], [-9.4, -D]].forEach(([p, q]) => k.box(M.brickDark, 0.1, 2.4, p - q, X - 0.12, 0.75, (p + q) / 2));
     for (const z of holes) {
       for (const d of [-0.8, 0, 0.8]) k.box(C.frame, 0.16, 2.4, 0.07, X, 0.75, z + d);
       for (const y of [0.75, 1.9, 3.08]) k.box(C.frame, 0.16, 0.07, 1.6, X, y, z);
@@ -80,24 +126,25 @@ export function buildCafe(scene, M, at, { screen, env }) {
       for (let z = -2; z > -D + 1; z -= 1.7) { k.cyl(C.black, 0.05, 0.07, 0.17, x, H - 0.62, z, 10); k.add(M.bulb, new T.SphereGeometry(0.045, 8, 6), place(x, H - 0.63, z)); }
     }
 
-    // Upper floor of the building
-    k.box(M.brickDark, W, 5, 15.8, 0, H + 0.2, -7.9);
-    k.box(M.trim, W + 0.2, 0.3, 0.6, 0, 9.1, 0.1); k.box(M.trim, W + 0.1, 0.16, 0.8, 0, 9.4, 0.1);
-    for (const x of [-4.2, -1.4, 1.4, 4.2]) {
-      k.box(M.trim, 1.5, 2.6, 0.12, x, 5.5, 0.04); k.flat(x < 0 ? M.winB : M.winA, rect(1.15, 2.25), x, 5.68, 0.12);
-      k.box(C.frame, 0.06, 2.2, 0.05, x, 5.7, 0.14); k.box(C.frame, 1.1, 0.06, 0.05, x, 6.8, 0.14);
+    if (!street) { // simple outside, for when the Blender street can't load
+      k.box(M.brick, 12.6, 7.8, 15.8, 0, H, -7.9); k.box(M.trim, 12.8, 0.3, 0.6, 0, 11.8, 0.1);
+      for (const x of [-4.2, -1.4, 1.4, 4.2]) for (const y of [5, 8.6]) { k.box(M.trim, 1.2, 2.2, 0.1, x, y, 0.03); k.flat(M.winB, rect(0.95, 1.95), x, y + 0.12, 0.1); }
+      for (const [a, b] of [[-6.3, -5.7], [-3, -2.5], [-1, 1], [2.5, 3], [5.7, 6.3]]) k.box(M.brick, b - a, H, 0.25, (a + b) / 2, 0, -0.12);
+      k.box(M.brick, 12.6, 1.1, 0.25, 0, H - 1.05, -0.12); for (const s of [-1, 1]) k.box(M.brick, 2.7, 0.45, 0.25, s * 4.35, 0, -0.12);
     }
+    k.box(C.wall, 12, 0.6, 0.05, 0, 3.6, -0.28);
 
-    // Shopfront: dark frames, big panes, door in the middle
-    k.box(C.frame, W, 0.95, 0.3, 0, H - 0.75, 0);
-    k.box(C.brass, W, 0.05, 0.34, 0, H - 0.78, 0);
-    for (const x of [-5.85, -3.35, -0.85, 0.85, 3.35, 5.85]) k.box(C.frame, 0.2, H - 0.7, 0.24, x, 0, 0);
+    // Shopfront: dark window grids, and two orange doors
     for (const s of [-1, 1]) {
-      k.box(C.frame, 5, 0.6, 0.24, s * 3.35, 0, 0);
-      k.box(C.frame, 5, 0.09, 0.14, s * 3.35, 2.75, 0);
-      for (const x of [2.1, 4.6]) k.flat(C.glass, rect(2.3, 2.85), s * x, 0.6, 0);
+      for (const x of [-1.3, -0.45, 0.45, 1.3]) k.box(C.frame, 0.09, 2.75, 0.12, s * 4.35 + x, 0.45, -0.15);
+      for (const y of [0.45, 1.68, 3.11]) k.box(C.frame, 2.7, 0.09, 0.12, s * 4.35, y, -0.15);
+      k.flat(C.glass, rect(2.6, 2.65), s * 4.35, 0.5, -0.15);
+      for (const x of [-0.72, 0.72]) k.box(C.frame, 0.06, 2.72, 0.14, s * DOOR + x, 0, -0.1);
+      k.box(C.frame, 1.5, 0.07, 0.14, s * DOOR, 2.66, -0.1);
     }
-    k.box(C.frame, 1.6, 0.1, 0.2, 0, 2.62, 0); k.flat(C.glass, rect(1.5, 0.7), 0, 2.72, 0);
+    for (const x of [-0.62, 0.62]) k.box(M.orange, 0.16, 2.64, 0.07, -DOOR + x, 0.02, -0.1);
+    for (const [y, h] of [[0.02, 0.34], [2.5, 0.16]]) k.box(M.orange, 1.1, h, 0.07, -DOOR, y, -0.1);
+    k.flat(C.glass, rect(1.1, 2.2), -DOOR, 0.35, -0.1);
 
     // Counter, machine, shelves of jars
     const cz = -11.3;
@@ -116,12 +163,24 @@ export function buildCafe(scene, M, at, { screen, env }) {
       for (const y of [0, 0.72, 1.18, 1.62, 2.08]) k.box(C.shelf, 2.96, 0.05, 0.38, 0, y, 0);
       for (const x of [-0.73, 0.73]) k.box(C.shelf, 1.34, 0.66, 0.04, x, 0.05, 0.16);
       for (const y of [0.77, 1.23, 1.67]) for (let i = 0; i < 9; i++) {
-        const x = -1.25 + i * 0.31; if (Math.abs(x) < 0.1 || r() < 0.25) continue;
+        const x = -1.25 + i * 0.31; if (Math.abs(x) < 0.1 || r() < 0.25 || [[-1.1, 1.67], [0.72, 1.67], [0.32, 1.23], [-0.45, 1.23]].some(([q, row]) => y === row && Math.abs(x - q) < 0.27)) continue;
         r() < 0.5 ? k.cyl(r() < 0.5 ? C.white : C.sea, 0.055, 0.048, 0.13, x, y, 0.02, 14) : k.box(r() < 0.5 ? C.paper : C.orange, 0.15, 0.22, 0.1, x, y, 0);
       }
       k.cyl(C.black, 0.12, 0.15, 0.05, 0.75, 2.13, 0, 18); k.add(C.sea, new T.SphereGeometry(0.29, 26, 18), place(0.75, 2.48, 0));
       for (const [a, b, q] of [[0.3, 0.3, 0.15], [-0.5, 0, 0.13], [0.1, -0.5, 0.11], [0.9, 0.2, 0.12]]) k.add(C.land, new T.SphereGeometry(q, 10, 8), new T.Matrix4().makeScale(1, 1, 0.35).premultiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(-b, a, 0, "YXZ")).multiply(new T.Matrix4().makeTranslation(0, 0, 0.265))).premultiply(place(0.75, 2.48, 0)));
       k.box(C.doorWood, 1.2, 0.95, 0.04, -0.65, 2.55, -0.17);
+    });
+    // Two cups, a medal in a frame, and a plaque
+    k.at(place(SHELF.x, 0, SHELF.z), () => {
+      const cup = (x, y, s) => k.at(place(x, y, 0.06), () => {
+        k.box(C.black, 0.13 * s, 0.05 * s, 0.13 * s); const L = (pts) => k.add(C.brass, new T.LatheGeometry(pts.map(([a, b]) => new T.Vector2(a * s, b * s)), 28));
+        L([[0.045, 0.05], [0.02, 0.075], [0.014, 0.12], [0.03, 0.14], [0.062, 0.19], [0.072, 0.27], [0.066, 0.27], [0.055, 0.19], [0, 0.15]]);
+        for (const e of [-1, 1]) k.add(C.brass, new T.TorusGeometry(0.036 * s, 0.006 * s, 8, 18), place(e * 0.082 * s, 0.215 * s, 0));
+      });
+      cup(-1.1, 1.67, 1.35); cup(0.32, 1.23, 1.2);
+      k.box(C.black, 0.26, 0.32, 0.03, 0.72, 1.67, 0.05, -0.1); k.box(C.paper, 0.21, 0.27, 0.032, 0.72, 1.695, 0.052, -0.1);
+      k.box(C.sea, 0.03, 0.12, 0.034, 0.72, 1.82, 0.055, -0.1); k.add(C.brass, new T.CylinderGeometry(0.038, 0.038, 0.012, 24), new T.Matrix4().makeRotationX(Math.PI / 2 - 0.1).setPosition(0.72, 1.8, 0.075));
+      k.box(C.doorWood, 0.24, 0.3, 0.03, -0.45, 1.23, 0.05, -0.12); k.box(C.brass, 0.17, 0.2, 0.032, -0.45, 1.28, 0.052, -0.12);
     });
     k.box(C.frame, 4.9, 2.2, 0.06, -0.9, 1.56, -13.95);
     for (let x = -4.5; x < 2.8; x += 0.12) k.box(C.counter, 0.07, 0.95, 0.04, x, 0.04, cz + 0.42);
@@ -146,9 +205,11 @@ export function buildCafe(scene, M, at, { screen, env }) {
     const { x: tx, z: tz } = TABLE;
     table(tx, tz, 0.78); chair(tx + 0.2, tz - 1.2, 0.1); chair(tx + 1.15, tz - 0.3, -1.4);
     for (const [x, z] of [[-3.9, -7.6], [-1.5, -8.3], [4.4, -8.2], [1.9, -8.6], [-4.3, -4.6]]) {
-      table(x, z, 0.46);
+      const read = x === PAPER.x || x === BOOK.x;
+      table(x, z, read ? 0.58 : 0.46);
       chair(x + 0.8, z + 0.1, -Math.PI / 2 + 0.2); chair(x - 0.8, z, Math.PI / 2 - 0.15);
-      k.cyl(r() < 0.5 ? C.cup : C.white, 0.045, 0.036, 0.085, x + 0.12, 0.76, z + 0.1, 16);
+      if (read) k.cyl(C.cup, 0.045, 0.036, 0.085, x + 0.3, 0.76, z - 0.4, 16);
+      else k.cyl(r() < 0.5 ? C.cup : C.white, 0.045, 0.036, 0.085, x + 0.12, 0.76, z + 0.1, 16);
     }
     // Tan sofa
     k.at(place(-1.9, 0, -5.6, Math.PI - 0.1), () => {
@@ -157,8 +218,8 @@ export function buildCafe(scene, M, at, { screen, env }) {
       k.box(C.shelf, 1.9, 0.06, 0.06, 0, 0.25, 0.3); k.box(C.shelf, 1.9, 0.06, 0.06, 0, 0.25, -0.33);
     });
     // Window bar with stools and orange lamps
-    k.box(C.top, 4.3, 0.06, 0.55, -3.45, 1.04, -0.55); for (const x of [-5.4, -3.45, -1.5]) k.box(C.black, 0.05, 1.04, 0.05, x, 0, -0.72);
-    for (const x of [-4.9, -3.5, -2.1]) {
+    k.box(C.top, 3.0, 0.06, 0.55, -4.35, 1.04, -0.55); for (const x of [-5.7, -4.35, -3]) k.box(C.black, 0.05, 1.04, 0.05, x, 0, -0.72);
+    for (const x of [-5.2, -4.3, -3.4]) {
       chair(x, -1.2, 0, 0.27); k.cyl(C.black, 0.006, 0.006, H - 2.42, x, 2.42, -0.6, 6);
       k.cyl(C.orange, 0.06, 0.06, 0.13, x, 2.3, -0.6, 18); k.cyl(C.orange, 0.17, 0.18, 0.05, x, 2.25, -0.6, 26); k.add(M.bulb, new T.SphereGeometry(0.05, 10, 8), place(x, 2.23, -0.6));
     }
@@ -222,11 +283,33 @@ export function buildCafe(scene, M, at, { screen, env }) {
   for (const [z, ry] of [[-6.96, 0], [-7.04, Math.PI]]) { const m = new T.Mesh(new T.CircleGeometry(0.58, 48), round); m.position.set(-4.1, 2.95, z + 1); m.rotation.y = ry; root.add(m); }
   const rim = new T.Mesh(new T.CylinderGeometry(0.6, 0.6, 0.075, 48), C.black); rim.rotation.x = Math.PI / 2; rim.position.set(-4.1, 2.95, -6); root.add(rim);
 
-  const signTex = canvasTexture(1536, 160, (x) => {
-    x.fillStyle = "#15171a"; x.fillRect(0, 0, 1536, 160); x.textBaseline = "middle";
-    text(x, "HEARTBREAK COFFEE", 768, 84, "700 92px 'Hanken Grotesk', Arial, sans-serif", "#eec27a", "center");
-  });
-  plane(7.2, 0.75, new T.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: 0xffffff, emissiveIntensity: 0.5 }), 0, 3.86, 0.17);
+  // Gold lettering on both windows, and the oval sign on the alley wall
+  const gold = new T.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 0.35, metalness: 0.4, side: T.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.35, map: canvasTexture(1024, 512, (x) => {
+    x.textBaseline = "middle"; const f = "'Hanken Grotesk', Arial, sans-serif", c = "#e2bd72";
+    text(x, "HEARTBREAK", 512, 110, `700 84px ${f}`, c, "center"); text(x, "COFFEE", 512, 256, `700 190px ${f}`, c, "center"); text(x, "ROASTERS", 512, 398, `700 84px ${f}`, c, "center");
+  }) });
+  gold.emissiveMap = gold.map;
+  for (const s of [-1, 1]) plane(1.5, 0.75, gold, s * 4.35, 1.95, -0.12);
+  const number = new T.MeshStandardMaterial({ transparent: true, depthWrite: false, map: canvasTexture(256, 96, (x) => { x.textBaseline = "middle"; text(x, "265 G", 128, 50, "700 74px 'Hanken Grotesk', Arial, sans-serif", "#f0e8da", "center"); }) });
+  plane(0.42, 0.16, number, -DOOR, 2.28, -0.07);
+  const oval = new T.MeshStandardMaterial({ roughness: 0.6, map: canvasTexture(512, 512, (x) => { x.fillStyle = "#111214"; x.fillRect(0, 0, 512, 512); x.textBaseline = "middle"; text(x, "HEARTBREAK", 256, 170, "700 52px 'Hanken Grotesk', Arial, sans-serif", "#f0e8da", "center"); text(x, "COFFEE", 256, 290, "700 104px 'Hanken Grotesk', Arial, sans-serif", "#f0e8da", "center"); }) });
+  for (const ry of [0, Math.PI]) { const m = new T.Mesh(new T.CircleGeometry(0.5, 40), oval); m.scale.y = 0.68; m.position.set(-6.95, 3.15, -1.3 + (ry ? -0.03 : 0.03)); m.rotation.y = ry; root.add(m); }
+  const arm = new T.Mesh(new T.BoxGeometry(0.75, 0.04, 0.04), C.black); arm.position.set(-6.65, 3.55, -1.3); root.add(arm);
+
+  // Newspaper and notebook on the two reading tables
+  const sheet = (w, h, map, bend) => {
+    const g = new T.PlaneGeometry(w, h, 48, 6), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) q.setZ(i, bend(q.getX(i) / w, q.getY(i) / h));
+    g.computeVertexNormals(); g.rotateX(-Math.PI / 2);
+    const m = new T.Mesh(g, new T.MeshStandardMaterial({ map, roughness: 0.92, side: T.DoubleSide, envMap: env })); m.castShadow = true; return m;
+  };
+  const news = sheet(0.8, 0.576, newspaper(), (u, v) => 0.004 + 0.009 * Math.abs(Math.sin(u * 5.5)) + 0.01 * Math.max(0, Math.abs(u) - 0.36) * 8 * (v + 0.6));
+  news.position.set(PAPER.x, 0.764, PAPER.z + 0.04); news.rotation.y = 0.05; root.add(news);
+  const book = new T.Group(); book.position.set(BOOK.x, 0.762, BOOK.z + 0.06); book.rotation.y = -0.06; root.add(book);
+  const cover = new T.Mesh(new T.BoxGeometry(0.63, 0.012, 0.44), C.leather); cover.position.y = 0.006; book.add(cover);
+  for (const s of [-1, 1]) { const b = new T.Mesh(new T.BoxGeometry(0.285, 0.016, 0.41), C.paper); b.position.set(s * 0.155, 0.018, 0); book.add(b); }
+  const open = sheet(0.6, 0.414, pages(), (u) => 0.029 + 0.02 * Math.sin(Math.min(1, Math.abs(u) * 3.4) * Math.PI) * (1 - Math.abs(u)) - 0.012 * Math.exp(-Math.abs(u) * 60)); book.add(open);
+  const pen = new T.Mesh(new T.CylinderGeometry(0.0045, 0.0045, 0.15, 10), C.black); pen.rotation.set(Math.PI / 2, 0, 0.5); pen.position.set(0.37, 0.006, 0.05); book.add(pen);
 
   // Laptop screen
   const lap = new T.Group(); lap.position.set(TABLE.x - 0.03, 0.774, TABLE.z - 0.325); lap.rotation.set(-0.24, 0.06, 0, "YXZ"); root.add(lap);
@@ -234,9 +317,9 @@ export function buildCafe(scene, M, at, { screen, env }) {
 
 
   // Door, hinged on its left edge
-  const door = new T.Group(); door.position.set(-0.74, 0, 0); root.add(door);
+  const door = new T.Group(); door.position.set(DOOR - 0.74, 0, -0.1); root.add(door);
   const part = (w, h, d, x, y, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, 0); door.add(q); };
-  part(0.13, 2.6, 0.07, 0.065, 1.3, C.doorWood); part(0.13, 2.6, 0.07, 1.415, 1.3, C.doorWood); part(1.22, 0.14, 0.07, 0.74, 2.53, C.doorWood); part(1.22, 0.34, 0.07, 0.74, 0.17, C.doorWood);
+  part(0.13, 2.6, 0.07, 0.065, 1.3, M.orange); part(0.13, 2.6, 0.07, 1.415, 1.3, M.orange); part(1.22, 0.14, 0.07, 0.74, 2.53, M.orange); part(1.22, 0.34, 0.07, 0.74, 0.17, M.orange);
   part(1.22, 2.2, 0.02, 0.74, 1.4, C.glass); part(0.035, 0.5, 0.16, 1.3, 1.2, C.brass);
 
   // Steam over the mug

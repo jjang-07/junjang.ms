@@ -3,8 +3,8 @@ import * as T from "three";
 import { materials } from "./kit.js";
 import { createFinish } from "./finish.js";
 import { buildTown, sky, TOWER, CAFE_AT } from "./town.js";
-import { loadCourthouse } from "./model.js";
-import { buildCafe, TABLE } from "./cafe.js";
+import { loadModel } from "./model.js";
+import { buildCafe, TABLE, DOOR, PAPER, BOOK, SHELF } from "./cafe.js";
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const inCafe = (x, y, z) => V(x, y, z).applyMatrix4(CAFE_AT);
@@ -19,24 +19,32 @@ const STOPS = {
   table: { p: V(3.4, 2.3, 55), l: V(11.6, 2.1, 43.5), fov: 44 },
   print: { p: V(18.5, 2.3, 32), l: V(0, 9, 6), fov: 50 },
   clock: { p: V(10.5, 15.6, 25), l: V(0, 20.6, 6), fov: 40 },
-  street: { p: V(-1.5, 2.1, 102), l: inCafe(0.2, 2.5, 0), fov: 46 },
+  who: { p: V(3, 2.6, 88), l: V(-16, 15, 118), fov: 52 },
+  street: { p: V(-6.5, 2.2, 108.5), l: V(13, 4.6, 104), fov: 54 },
   projects: { p: inCafe(tx + 0.12, 1.32, tz + 1.12), l: inCafe(tx, 0.9, tz - 0.2), fov: 44 },
   experience: { p: inCafe(-0.7, 1.75, -8.1), l: inCafe(-0.9, 2.35, -14), fov: 46 },
-  end: { p: V(-2.5, 13.5, 116), l: V(0, 9, 0), fov: 44 },
+  awards: { p: inCafe(SHELF.x - 0.05, 1.68, -10.7), l: inCafe(SHELF.x, 1.62, SHELF.z), fov: 46 },
+  publications: { p: inCafe(PAPER.x, 1.86, PAPER.z + 0.56), l: inCafe(PAPER.x, 0.76, PAPER.z + 0.03), fov: 40 },
+  interests: { p: inCafe(BOOK.x, 1.62, BOOK.z + 0.56), l: inCafe(BOOK.x, 0.78, BOOK.z + 0.05), fov: 38 },
+  end: { p: V(-2.5, 13.5, 121), l: V(0, 9, 0), fov: 44 },
 };
 // Points to pass through on the way from one stop to the next.
 const VIA = {
   "table>print": [{ p: V(5, 2.4, 43), l: V(6, 6, 22) }, { p: V(8.5, 2.35, 33.5), l: V(3, 8, 10) }],
-  "clock>street": [{ p: V(4, 18, 74), l: V(0, 13, 8) }, { p: V(-3, 11, 112), l: V(4, 6, 66) }],
-  "street>projects": [{ p: inCafe(0, 1.8, 6), l: inCafe(0.1, 1.9, -5) }, { p: inCafe(0, 1.65, 0.4), l: inCafe(1, 1.4, -6) }, { p: inCafe(0.9, 1.5, -1.8), l: inCafe(tx, 1, tz) }],
+  "clock>who": [{ p: V(3, 15, 52), l: V(-14, 13, 60) }],
+  "street>projects": [{ p: inCafe(DOOR, 1.8, 5), l: inCafe(DOOR, 1.8, -5) }, { p: inCafe(DOOR, 1.62, 0.3), l: inCafe(1.9, 1.4, -6) }, { p: inCafe(2, 1.5, -1.6), l: inCafe(tx, 1, tz) }],
   "projects>experience": [{ p: inCafe(0.9, 1.7, -4.6), l: inCafe(0, 1.9, -11) }],
-  "experience>end": [{ p: inCafe(0.6, 1.7, -2), l: inCafe(0, 1.8, 3) }, { p: inCafe(0, 1.9, 2.4), l: inCafe(0, 2.4, 12) }, { p: V(-1, 7, 104), l: V(-1, 7, 40) }],
+  "experience>awards": [{ p: inCafe(2.2, 1.78, -9.6), l: inCafe(3.2, 1.8, -14) }],
+  "awards>publications": [{ p: inCafe(3.1, 1.85, -9.4), l: inCafe(2.2, 1.0, -9.8) }],
+  "interests>end": [{ p: inCafe(0.7, 1.7, -5.6), l: inCafe(1.2, 1.7, 0) }, { p: inCafe(DOOR, 1.75, -0.6), l: inCafe(DOOR, 1.9, 8) }, { p: inCafe(DOOR, 2, 3), l: inCafe(0, 3, 14) }, { p: V(-1, 7, 118), l: V(-1, 7, 60) }],
 };
 
 export async function start({ canvas, sections, print }) {
-  // Add ?old to the address to see the courthouse from before Blender
-  const model = location.search.includes("old") ? null : loadCourthouse(innerWidth < 800).catch((err) => { console.warn("Using the simpler courthouse.", err); return null; });
-  await Promise.all(["700 60px 'Hanken Grotesk'", "600 40px 'Hanken Grotesk'"].map((f) => document.fonts.load(f).catch(() => {})));
+  // Add ?old to the address to see the town from before Blender
+  const old = location.search.includes("old");
+  const load = (name) => (old ? null : loadModel(name, innerWidth < 800).catch((err) => { console.warn(`Using the simpler ${name}.`, err); return null; }));
+  const models = Promise.all([load("courthouse"), load("street")]);
+  await Promise.all(["700 60px 'Hanken Grotesk'", "600 40px 'Hanken Grotesk'", "400 40px 'Libre Caslon Text'", "700 40px 'Libre Caslon Text'"].map((f) => document.fonts.load(f).catch(() => {})));
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = T.AgXToneMapping;
   renderer.toneMappingExposure = 1.5;
@@ -50,7 +58,7 @@ export async function start({ canvas, sections, print }) {
   const sun = new T.DirectionalLight(0xffb48a, 5);
   sun.position.set(-80, 72, 130); sun.target.position.set(0, 0, 50);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -96, right: 96, top: 70, bottom: -70, near: 10, far: 320 });
+  Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 78, bottom: -70, near: 10, far: 320 });
   scene.add(hemi, sun, sun.target);
 
   // Reflected light: the sky outside, and a warm room with bright windows inside
@@ -65,7 +73,8 @@ export async function start({ canvas, sections, print }) {
   const roomEnv = bake.fromScene(inside, 0.02).texture; bake.dispose();
 
   const M = materials();
-  const town = buildTown(scene, M, await model);
+  const [model, street] = await models;
+  const town = buildTown(scene, M, model, street);
 
   // Laptop screen: shows whichever project is picked in the list
   const lap = document.createElement("canvas"); lap.width = 1280; lap.height = 800;
@@ -85,7 +94,7 @@ export async function start({ canvas, sections, print }) {
     lapTex.needsUpdate = true; dirty = true;
   }
 
-  const cafe = buildCafe(scene, M, CAFE_AT, { screen: lapTex, env: roomEnv });
+  const cafe = buildCafe(scene, M, CAFE_AT, { screen: lapTex, env: roomEnv, street });
 
   const finish = createFinish(renderer);
 
@@ -119,7 +128,7 @@ export async function start({ canvas, sections, print }) {
     if (name === "above") return { zoom: 1, sx: 0, sy: -H * 0.07 };
     const wide = W >= 860;
     if (name === "end") return { zoom: 1, sx: 0, sy: wide ? H * 0.08 : H * 0.1 };
-    return wide ? { zoom: 1, sx: W * 0.17, sy: 0 } : { zoom: name === "experience" ? 0.68 : 1, sx: 0, sy: -H * 0.23 };
+    return wide ? { zoom: 1, sx: W * 0.13, sy: 0 } : { zoom: { experience: 0.68, awards: 0.8, publications: 0.56, interests: 0.6 }[name] ?? 1, sx: 0, sy: -H * 0.23 };
   }
 
   const P = new T.Vector3(), L = new T.Vector3(), mix = T.MathUtils.lerp;
@@ -142,7 +151,7 @@ export async function start({ canvas, sections, print }) {
     if (n && y > s.b) t = smooth(Math.min(1, (y - s.b) / (n.a - s.b)));
     const from = STOPS[s.name], to = n ? STOPS[n.name] : from, S = shift(s.name), E = n ? shift(n.name) : S;
     if (n) { const [p, l] = curve(s.name, n.name); p.getPoint(t, P); l.getPoint(t, L); } else { P.copy(from.p); L.copy(from.l); }
-    const local = P.clone().applyMatrix4(CAFE_INV), away = Math.hypot(local.x, local.z);
+    const local = P.clone().applyMatrix4(CAFE_INV), away = Math.hypot(local.x - DOOR, local.z);
     // Start drawing as far out as is safe. Too close, and surfaces a few cm apart flicker from a distance.
     const high = T.MathUtils.clamp((P.y - 9) * 0.6, 0.4, 8);
     camera.near = mix(0.05, high, T.MathUtils.smoothstep(away, 9, 16));
@@ -163,7 +172,7 @@ export async function start({ canvas, sections, print }) {
     const inside = T.MathUtils.smoothstep(-local.z, -1.5, 2.5) * (Math.abs(local.x) < 6 ? 1 : 0);
     hemi.intensity = mix(0.95, 0.22, inside); sun.intensity = mix(4.2, 3, inside); reach = mix(1.5, 0.3, inside); renderer.toneMappingExposure = mix(1.4, 1.5, inside);
     const near = 1 - T.MathUtils.smoothstep(away, 3, 8);
-    cafe.door.rotation.y = 1.75 * (Math.abs(local.x) < 3 ? T.MathUtils.smoothstep(near, 0, 0.55) : 0);
+    cafe.door.rotation.y = 1.75 * (Math.abs(local.x - DOOR) < 3 ? T.MathUtils.smoothstep(near, 0, 0.55) : 0);
     return inside;
   }
   const CAFE_INV = CAFE_AT.clone().invert();

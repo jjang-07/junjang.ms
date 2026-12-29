@@ -10,11 +10,14 @@ Then open http://localhost:4173.
 
 ## The home page
 `index.html` is a scroll through a 3D Oxford Square, drawn with Three.js (copied into `vendor/`, so there is nothing to install).
-- **Words:** edit `index.html`. The café menu board's text is in `js/cafe.js` (`menuBoard`).
-- **Courthouse:** made in Blender by the scripts in `blender/`. To rebuild it after a change, run these from this folder (needs [Blender](https://www.blender.org)):
+- **Words:** edit `index.html`. The menu board, newspaper and notebook in the café are drawn in `js/cafe.js` (`menuBoard`, `newspaper`, `pages`), so change those to match.
+- **Other pages:** `life.html` (Off the clock) and `writing.html`.
+- **Courthouse and street:** made in Blender by the scripts in `blender/` (`shapes.py` holds the shared parts). To rebuild it after a change, run these from this folder (needs [Blender](https://www.blender.org)):
   ```bash
   blender -b -P blender/courthouse.py -- /tmp/courthouse.blend
-  blender -b /tmp/courthouse.blend -P blender/bake.py -- assets/models
+  blender -b /tmp/courthouse.blend -P blender/bake.py -- assets/models courthouse
+  blender -b -P blender/street.py -- /tmp/street.blend
+  blender -b /tmp/street.blend -P blender/bake.py -- assets/models street
   ```
 - **Look:** `home.css` for the page, `js/surfaces.js` for materials, `js/finish.js` for shadows, glow and color.
 - **Buildings:** `js/town.js` and `js/cafe.js`. **Camera stops:** `STOPS` in `js/scene.js`.

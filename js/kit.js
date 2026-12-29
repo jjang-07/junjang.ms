@@ -192,12 +192,26 @@ export function materials() {
   };
   const glass = (power) => rooms(std({ color: 0x0b0d10, roughness: 0.06, emissive: 0xffffff }), power);
   const W = weather;
+  // Balcony mesh and iron bars: thin lines that fade evenly with distance instead of flickering
+  const net = (mesh) => canvasTexture(128, 128, (x) => {
+    x.clearRect(0, 0, 128, 128); x.fillStyle = "#fff";
+    if (mesh) { x.fillRect(0, 0, 10, 128); x.fillRect(0, 0, 128, 10); } else x.fillRect(0, 0, 24, 128);
+  }, { repeat: mesh ? [0.11, 0.11] : [0.12, 0.12] });
+  const see = (map, color) => new T.MeshStandardMaterial({ color, map, roughness: 0.6, transparent: true, side: T.DoubleSide, depthWrite: false });
   return {
     white: W(std({ color: 0xcfc8ba }), { vary: 0.13, grime: 0.55, bump: 0.004, size: 40 }),
     trim: W(std({ color: 0xd6cfc0, roughness: 0.7 }), { vary: 0.12, grime: 0.4 }),
     cream: W(std({ color: 0xbfae8c, roughness: 0.75 }), { vary: 0.16, grime: 0.5 }),
     brick: W(std(brick([124, 70, 54], 11, "#8b8074")), { vary: 0.3, grime: 0.5 }),
     brickDark: W(std(brick([98, 56, 47], 23, "#756a61")), { vary: 0.3, grime: 0.5 }),
+    tan: W(std({ color: 0x9a8465, roughness: 0.75 }), { vary: 0.2, grime: 0.5 }),
+    concrete: W(std({ color: 0xa09781, roughness: 0.9 }), { vary: 0.3, grime: 0.6, bump: 0.003, size: 40 }),
+    orange: W(std({ color: 0xa84a1c, roughness: 0.45 }), { vary: 0.25, patch: 2 }),
+    teal: W(std({ color: 0x2f5f68, roughness: 0.6 }), { vary: 0.15 }),
+    shutter: W(std({ color: 0x8f8d84, roughness: 0.8 }), { vary: 0.2, grime: 0.4 }),
+    steel: W(std({ color: 0x4d4e44, roughness: 0.55, metalness: 0.3 }), { vary: 0.2 }),
+    wire: see(net(true), 0x8b8a78), bars: see(net(false), 0x1d1b1a),
+    glassroof: new T.MeshStandardMaterial({ color: 0xb9c0ae, roughness: 0.35, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false }),
     red: W(std({ color: 0x86402f }), { vary: 0.25, grime: 0.5, bump: 0.003, size: 30 }),
     slate: W(std({ color: 0x48555a }), { vary: 0.3 }),
     metal: W(std({ color: 0x4b585b, map: seam, roughness: 0.55, metalness: 0.35 }), { vary: 0.35 }),
