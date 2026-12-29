@@ -104,6 +104,9 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .cutout img { position: relative; width: calc(100% - 32px); height: auto; margin: 16px 16px 0; filter: saturate(.8) contrast(.94) sepia(.08); }
 .cutout figcaption { position: relative; padding: 9px 16px 16px; font: 15px/1.4 var(--head); color: #2a2723; }
 
+/* In 3D this photo hangs on the fence, so the image here is only for screen readers and the plain version */
+.onfence { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+
 /* End */
 .last { margin-top: 130vh; height: 100vh; height: 100svh; display: flex; align-items: flex-end; padding: 0 clamp(20px, 5vw, 84px) 5vh; background: linear-gradient(transparent 45%, rgba(20, 17, 26, .86) 82%); color: var(--cream); }
 .signoff h2 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1; margin-bottom: 14px; }
@@ -157,6 +160,7 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .plain .note h2, .plain .note p { color: var(--ink); }
 .plain [data-stop="street"] { display: none; }
 .plain .cutout { position: relative; inset: auto; width: auto; max-width: 540px; margin-top: 24px; transform: none; }
+.plain .onfence { position: static; width: 100%; max-width: 540px; height: auto; clip-path: none; margin-top: 24px; }
 .plain .signoff { color: var(--ink); margin-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #town, .projects img { transition: none; } }
 

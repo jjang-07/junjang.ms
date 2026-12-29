@@ -7,6 +7,7 @@ import { buildTown } from "./town.js";
 import { evening } from "./evening.js";
 import { buildFriday } from "./friday.js";
 import { buildRowan } from "./rowan.js";
+import { buildCourts } from "./courts.js";
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const { lerp: mix, smoothstep, clamp } = T.MathUtils;
@@ -20,10 +21,13 @@ const STOPS = {
   school: { world: "friday", p: V(-7, 1.9, 261), l: V(5, 7.4, 212), fov: 56, in: { p: V(-6, 14, 350), l: V(0, 8, 214) } },
   field: { world: "friday", p: V(-9, 19, 88), l: V(4, 0.5, -6), fov: 50 },
   homecoming: { world: "friday", p: V(-15, 2.1, 13), l: V(20, 5.2, -5), fov: 50 },
-  lights: { world: "friday", p: V(-4, 1.7, 18), l: V(46, 25, -34), fov: 54 },
+  lights: { world: "friday", p: V(-4, 1.7, 18), l: V(46, 25, -34), fov: 54, out: { p: V(18, 14, -2), l: V(60, 42, -60) } },
+  courts: { world: "courts", p: V(-0.6, 1.75, 11.5), l: V(1.4, 4.6, -10), fov: 56, in: { p: V(-1.5, 9, 54), l: V(0, 6, -10) } },
+  friends: { world: "courts", p: V(5.05, 1.62, -5.4), l: V(5.3, 1.6, -10.4), fov: 40, tall: 66, shift: 0.62 }, // tall and shift: on phones, a wider view moved right so the photo fits
 };
 const VIA = {
   "rowan>woods": [{ p: V(-6.5, 2.3, 16.4), l: V(-5, 3.6, -3) }, { p: V(-14, 2.2, 4), l: V(-14, 2.8, -20) }, { p: V(-15, 1.9, -18), l: V(-14.5, 2.4, -46) }],
+  "courts>friends": [{ p: V(4.5, 1.9, 1.6), l: V(4.6, 2.3, -10) }],
   "school>field": [{ p: V(-8, 23, 236), l: V(0, 8, 90) }, { p: V(-9, 25, 165), l: V(2, 1, 10) }],
 };
 
@@ -44,6 +48,7 @@ export async function start({ canvas, sections, calm }) {
       return { scene, setTime: town.setTime, exposure: 1.4 };
     },
     async rowan() { return buildRowan(renderer, M, await model("rowan"), small); },
+    async courts() { return buildCourts(renderer, M, small); },
     async friday() { return buildFriday(renderer, M, await model("friday"), small); },
   };
   const open = (name) => (loading[name] ||= BUILD[name]().then(async (w) => {
@@ -74,18 +79,20 @@ export async function start({ canvas, sections, calm }) {
     let i = 0; while (i < stops.length - 1 && y >= stops[i + 1].a) i++;
     const s = stops[i], n = stops[i + 1], A = STOPS[s.name], B = n ? STOPS[n.name] : A;
     const raw = n && y > s.b ? clamp((y - s.b) / (n.a - s.b), 0, 1) : 0;
+    const wideFov = (s) => (W / H < 0.8 ? s.tall || s.fov * 1.32 : W / H < 1.2 ? s.fov * 1.15 : s.fov);
     let world = A.world, fov; trip.rush = trip.veil = 0;
     if (A.world === B.world) {
       const t = smooth(raw); if (n) along(s.name, n.name, t, P, L); else { P.copy(A.p); L.copy(A.l); }
-      fov = mix(A.fov, B.fov, t); current = t < 0.5 ? s.name : n.name;
+      const dx = W / H < 0.8 ? mix(A.shift || 0, B.shift || 0, t) : 0; P.x += dx; L.x += dx;
+      fov = mix(wideFov(A), wideFov(B), t); current = t < 0.5 ? s.name : n.name;
     } else { // teleport: speed up out of one place, slow down into the next
       const going = raw < 0.5, t = going ? raw * 2 : (1 - raw) * 2, e = t * t * t;
       const from = going ? A : B, to = going ? A.out : B.in; world = from.world; current = going ? s.name : n.name;
       P.lerpVectors(from.p, to.p, calm ? 0 : e); L.lerpVectors(from.l, to.l, calm ? 0 : e);
       trip.veil = smoothstep(t, calm ? 0.3 : 0.82, calm ? 0.95 : 0.98); if (!calm) trip.rush = smoothstep(t, 0.12, 0.95);
-      fov = from.fov + (calm ? 0 : 34 * e);
+      fov = wideFov(from) + (calm ? 0 : 40 * e);
     }
-    camera.fov = Math.min(112, W / H < 0.8 ? fov * 1.32 : W / H < 1.2 ? fov * 1.15 : fov);
+    camera.fov = Math.min(112, fov);
     const wide = W >= 860, k = 1 - trip.rush, sx = (wide ? W * 0.1 : 0) * k, sy = (wide ? H * 0.02 : -H * 0.12) * k;
     camera.setViewOffset(W, H, -sx, -sy, W, H); trip.mid.set(0.5 + sx / W, 0.5 - sy / H);
     camera.position.copy(P); camera.lookAt(L);

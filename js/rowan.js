@@ -5,9 +5,11 @@ import { Kit, random, canvasTexture } from "./kit.js";
 import { addModel } from "./model.js";
 import { weather } from "./surfaces.js";
 import { woodCards } from "./town.js";
+import { leafy as leaves, leafSpray, barkMaterial, trunk, limb, Bunch } from "./trees.js";
 
-const { smoothstep, clamp } = T.MathUtils, UP = new T.Vector3(0, 1, 0), V = (x, y, z) => new T.Vector3(x, y, z);
+const { smoothstep } = T.MathUtils, V = (x, y, z) => new T.Vector3(x, y, z);
 const SUN = V(-0.6, 0.7, 0.4).normalize();
+const leafy = (map, power) => leaves(map, power, SUN);
 const trail = (z) => -15 + 2.4 * Math.sin((z + 10) / 13) * smoothstep(z, -48, -20); // where the path through the woods runs
 const hill = (x, z) => (Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09) + 0.5 * Math.sin(x * 0.27 + z * 0.19)) * 0.85
   * smoothstep(Math.abs(x - trail(z)), 2, 13) * smoothstep(Math.hypot(x * 0.9, z - 14), 26, 46);
@@ -25,24 +27,6 @@ function daySky(scene) {
       }` })));
 }
 
-// Leaves glow when the sun is behind them
-function glow(mat, power) {
-  mat.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGp;").replace("#include <project_vertex>", `#include <project_vertex>
-      { vec4 q=vec4(transformed,1.);
-      #ifdef USE_INSTANCING
-        q=instanceMatrix*q;
-      #endif
-      vGp=(modelMatrix*q).xyz; }`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGp;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-      { float b=max(dot(normalize(vGp-cameraPosition),vec3(${SUN.toArray().map((n) => n.toFixed(3))})),0.);
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.15,.5)*(.10+b*b*${power.toFixed(2)}); }`);
-  };
-  mat.customProgramCacheKey = () => `glow${power}`;
-  return mat;
-}
-const leafy = (map, power) => glow(new T.MeshStandardMaterial({ map, roughness: 0.8, alphaTest: 0.42, alphaToCoverage: true, side: T.DoubleSide }), power);
-
 // Flat drooping sprays, like red cedar
 const cedarSpray = () => canvasTexture(1024, 1024, (c) => {
   const r = random(12); c.lineCap = "round";
@@ -54,72 +38,6 @@ const cedarSpray = () => canvasTexture(1024, 1024, (c) => {
   };
   for (let i = 0; i < 9; i++) twig(512, 512, i * 0.7 + r() * 0.35, 300 + r() * 190, 2);
 });
-const leafSpray = () => canvasTexture(512, 512, (c) => {
-  const r = random(33);
-  for (let i = 0; i < 7; i++) { const a = i * 0.9 + r(); c.strokeStyle = "#43372a"; c.lineWidth = 4; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + Math.cos(a) * 210, 256 + Math.sin(a) * 210); c.stroke(); }
-  for (let i = 0; i < 520; i++) {
-    const a = r() * 6.28, d = Math.sqrt(r()) * 238, v = 0.62 + r() * 0.62, y = r() < 0.12 ? 26 : 0, s = 0.42 + r() * 0.36;
-    c.save(); c.translate(256 + Math.cos(a) * d, 256 + Math.sin(a) * d); c.rotate(r() * 6.28); c.scale(s, s);
-    c.fillStyle = `rgb(${(82 + y) * v | 0},${108 * v | 0},${42 * v | 0})`; c.beginPath(); c.moveTo(-23, 0); c.quadraticCurveTo(-2, -17, 24, 0); c.quadraticCurveTo(-2, 17, -23, 0); c.fill();
-    c.strokeStyle = "rgba(200,215,130,.35)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-22, 0); c.lineTo(22, 0); c.stroke(); c.restore();
-  }
-});
-
-// Long peeling strips
-function barkMaterial(base, seed) {
-  const r = random(seed), strips = [];
-  for (let i = 0; i < 520; i++) strips.push([r() * 512, r() * 1024, 5 + r() * 15, 130 + r() * 420, r(), (r() - 0.5) * 26]);
-  const draw = (paint, back) => (c) => {
-    c.fillStyle = back; c.fillRect(0, 0, 512, 1024);
-    for (const [x, y, w, h, v, lean] of strips) for (const ox of [0, -512]) for (const oy of [0, -1024]) {
-      c.fillStyle = paint(v); c.beginPath(); c.moveTo(x + ox, y + oy); c.quadraticCurveTo(x + w + ox, y + h / 2 + oy, x + lean + ox, y + h + oy); c.quadraticCurveTo(x - w * 0.4 + ox, y + h / 2 + oy, x + ox, y + oy); c.fill();
-    }
-  };
-  const opt = { repeat: [1, 1] };
-  return weather(new T.MeshStandardMaterial({ roughness: 0.96,
-    map: canvasTexture(512, 1024, draw((v) => `rgb(${base.map((q) => q * (0.6 + v * 0.75) | 0).join()})`, `rgb(${base.map((q) => q * 0.36 | 0).join()})`), opt),
-    bumpMap: canvasTexture(512, 1024, draw((v) => `rgb(${[0, 0, 0].map(() => 90 + v * 165 | 0).join()})`, "#101010"), { ...opt, color: false }), bumpScale: 7 }), { vary: 0.35, patch: 0.7 });
-}
-
-// Trunk with a flared foot and long ridges. Returns points up the trunk so branches can start there.
-function trunk(k, mat, x, z, h, rad, seed, { sides = 14, rows = 9, flute = 0.15, lean = 0.5 } = {}) {
-  const r = random(seed), p1 = r() * 6, p2 = r() * 6, lx = (r() - 0.5) * lean, lz = (r() - 0.5) * lean, y0 = hill(x, z) - 0.15;
-  const g = new T.CylinderGeometry(1, 1, 1, sides, rows, true), P = g.attributes.position, U = g.attributes.uv;
-  const mid = (t) => V(x + lx * t * t * 2 + Math.sin(t * 5 + p1) * 0.1, y0 + t * h, z + lz * t * t * 2 + Math.cos(t * 4 + p2) * 0.1);
-  for (let i = 0; i < P.count; i++) {
-    const t = clamp(P.getY(i) + 0.5, 0, 1) ** 1.35, a = Math.atan2(P.getX(i), P.getZ(i)), m = mid(t);
-    const R = rad * (1 - t * 0.72) * (1 + 0.55 * Math.exp(-t * h * 1.9)) * (1 + flute * Math.sin(3 * a + p1 + t * 2.5) + flute * 0.6 * Math.sin(5 * a + p2 - t * 3));
-    P.setXYZ(i, m.x + Math.sin(a) * R, m.y, m.z + Math.cos(a) * R); U.setXY(i, U.getX(i) * Math.max(1, Math.round(rad * 5)), (t * h) / 2.2);
-  }
-  g.computeVertexNormals(); k.add(mat, g);
-  return mid;
-}
-function limb(k, mat, a, b, rad, sides = 5) {
-  const d = b.clone().sub(a), L = d.length();
-  k.add(mat, new T.CylinderGeometry(rad * 0.35, rad, L, sides, 1, true), new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())).setPosition(a.clone().lerp(b, 0.5)));
-}
-
-// Many copies of one bunch of leaves
-class Bunch {
-  constructor(mat, cards, seed) { this.mat = mat; this.cards = cards; this.list = []; this.r = random(seed); }
-  add(p, size, tint = 1, flat = 0.6) {
-    const r = this.r, m = new T.Matrix4().compose(p, new T.Quaternion().setFromEuler(new T.Euler((r() - 0.5) * flat, r() * 6.28, (r() - 0.5) * flat)), V(size, size * (0.7 + r() * 0.3), size));
-    this.list.push([m, tint * (0.72 + r() * 0.5), r()]);
-  }
-  build(scene, shadow = true) {
-    const pos = [], nor = [], uv = [], e = new T.Euler(), v = V(0, 0, 0), r = random(5);
-    for (let i = 0; i < this.cards; i++) { // cards at different tilts, lit as one soft shape
-      e.set(-1.2 + r() * 1.5, (i * 3.14) / this.cards + r() * 0.5, r() * 0.8); const o = V((r() - 0.5) * 0.35, (r() - 0.5) * 0.3, (r() - 0.5) * 0.35);
-      const q = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => [v.set(a, b, 0).applyEuler(e).add(o).clone(), a + 0.5, b + 0.5]);
-      for (const j of [0, 1, 2, 0, 2, 3]) { const [p, a, b] = q[j]; pos.push(p.x, p.y, p.z); v.copy(p).add(V(0, 0.45, 0)).normalize(); nor.push(v.x, v.y, v.z); uv.push(a, b); }
-    }
-    const g = new T.BufferGeometry(); for (const [n, a, s] of [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2]]) g.setAttribute(n, new T.Float32BufferAttribute(a, s));
-    const m = new T.InstancedMesh(g, this.mat, this.list.length), c = new T.Color();
-    this.list.forEach(([q, b, warm], i) => { m.setMatrixAt(i, q); m.setColorAt(i, c.setRGB(b * (0.9 + warm * 0.35), b, b * 0.9)); });
-    m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
-  }
-}
-
 // Old worn bricks laid across the walk
 function walkMaterial() {
   const r = random(21), list = [];
@@ -177,7 +95,7 @@ export function buildRowan(renderer, M, model, small) {
   const cedar = new Bunch(leafy(cedarSpray(), 0.9), 3, 71), leaf = new Bunch(leafy(leafSpray(), 1.5), small ? 2 : 3, 72), low = new Bunch(leaf.mat, 3, 73);
   const cedarOpen = new Bunch(cedar.mat, cedar.cards, 74), leafOpen = new Bunch(leaf.mat, leaf.cards, 75); // these cast no shadow, so sun reaches the ground
   const cedarTree = (x, z, seed, big = 1) => {
-    const q = random(seed), h = (14 + q() * 4) * big, rad = (0.27 + q() * 0.17) * big, mid = trunk(k, cedarBark, x, z, h, rad, seed);
+    const q = random(seed), h = (14 + q() * 4) * big, rad = (0.27 + q() * 0.17) * big, mid = trunk(k, cedarBark, x, z, h, rad, seed, { ground: hill(x, z) });
     for (let i = 0; i < (small ? 13 : 19); i++) {
       const t = 0.44 + (i / 19) * 0.55 * (small ? 1.4 : 1), a = i * 2.4 + q(), s = Math.min(1, t), L = (3.7 - s * 2.5) * (0.7 + q() * 0.5), a0 = mid(s), end = a0.clone().add(V(Math.cos(a) * L, 0.25 + q() * 1.1, Math.sin(a) * L));
       if (Math.abs(x) < 4 && end.x * x < x * x) end.x = x + (x - end.x) * 0.8 - Math.sign(x) * 0.5; // keep the view up the walk open
@@ -195,7 +113,7 @@ export function buildRowan(renderer, M, model, small) {
     const x = -72 + r() * 144, z = -98 + r() * 146, off = Math.abs(x - trail(z)), open = Math.hypot(x * 0.95, z - 14);
     if (open < 25 || off < 2.1 || (Math.abs(x) < 4.5 && z > 0) || (Math.abs(x + 15) < 3 && z < -36) || taken.some(([a, b]) => Math.hypot(a - x, b - z) < 2.5)) continue;
     taken.push([x, z]);
-    const near = off < 16 && z < -22, h = 15 + r() * 9, rad = (0.13 + r() * r() * 0.33), mid = trunk(k, oakBark, x, z, h, rad, 3000 + i, { sides: near ? 12 : 7, rows: near ? 7 : 4, flute: 0.05, lean: 1.8 });
+    const near = off < 16 && z < -22, h = 15 + r() * 9, rad = (0.13 + r() * r() * 0.33), mid = trunk(k, oakBark, x, z, h, rad, 3000 + i, { sides: near ? 12 : 7, rows: near ? 7 : 4, flute: 0.05, lean: 1.8, ground: hill(x, z) });
     for (let j = 0; j < (near ? 8 : 6); j++) {
       const t = 0.42 + j * 0.075, a = j * 2.4 + r(), L = 1.6 + r() * 3, a0 = mid(Math.min(1, t)), end = a0.clone().add(V(Math.cos(a) * L, 0.8 + r() * 1.6, Math.sin(a) * L));
       limb(k, oakBark, a0, end, rad * 0.26, 4);
