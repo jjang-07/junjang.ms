@@ -51,6 +51,8 @@ main { position: relative; pointer-events: none; }
 /* Opening: looking up the street */
 .hero { position: relative; height: 100vh; height: 100svh; }
 .title { position: absolute; left: clamp(20px, 6vw, 96px); right: 20px; bottom: 9vh; color: var(--cream); }
+.title:has(.me) { display: flex; align-items: center; gap: clamp(24px, 2.6vw, 40px); }
+.me { flex: none; width: clamp(150px, 13vw, 190px); height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 45%; border-radius: 50%; box-shadow: 0 14px 30px -8px rgba(20, 10, 5, .55); }
 h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .title p { margin-top: 14px; font-size: 20px; max-width: 34em; text-wrap: pretty; }
 
@@ -118,6 +120,8 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
   .rail ul { display: flex; overflow-x: auto; scrollbar-width: none; border-radius: 0; padding: 0 6px; }
   .rail a { padding: 11px 12px; font-size: 15px; }
   .title { bottom: 7vh; }
+  .title:has(.me) { display: block; }
+  .me { width: 104px; margin-bottom: 16px; }
   .pin { align-items: flex-end; padding: 0 12px 14px; }
   .panel { width: 100%; min-width: 0; max-height: 54svh; padding: 20px 20px 22px; }
   .panel, .projects p, .lines li { font-size: 16px; }

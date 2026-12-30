@@ -68,9 +68,9 @@ function pages() {
   return canvasTexture(1800, 1240, (x, W, H) => {
     oldPaper(x, W, H, "#eee4cd"); x.fillStyle = "#2a1d16";
     const g = x.createLinearGradient(W / 2 - 130, 0, W / 2 + 130, 0); g.addColorStop(0, "rgba(60,40,20,0)"); g.addColorStop(0.5, "rgba(60,40,20,.42)"); g.addColorStop(1, "rgba(60,40,20,0)");
-    x.font = `700 74px ${serif}`; x.fillText("What I’m into", 100, 170); x.fillText("Right now", 1010, 170);
-    const part = (X, Y, head, body) => { x.font = `700 44px ${serif}`; x.fillText(head, X, Y); x.font = `400 38px ${serif}`; return wrap(x, body, X, Y + 58, 690, 54) + 46; };
-    let y = part(100, 300, "Robots", "Ones that can sense a place and adapt to it."); y = part(100, y, "Computer vision", "How a machine sees well enough to act."); part(100, y, "Interpretable AI", "Systems that can show their reasoning.");
+    x.font = `700 74px ${serif}`; x.fillText("What I’m into", 190, 170); x.fillText("Right now", 1010, 170);
+    const part = (X, Y, head, body) => { x.font = `700 44px ${serif}`; x.fillText(head, X, Y); x.font = `400 38px ${serif}`; return wrap(x, body, X, Y + 58, 640, 54) + 46; };
+    let y = part(190, 300, "Embodied AI", "Robots that can sense a place and adapt to it."); y = part(190, y, "Multimodal perception", "How a machine combines sight, sound and language well enough to act."); part(190, y, "Interpretability", "Systems that can show their reasoning.");
     y = part(1010, 300, "Learning by building", "Writing a language model from scratch, one piece at a time."); y = part(1010, y, "Making it make sense", "Explaining technical ideas so anyone can follow them."); 
     x.fillStyle = g; x.fillRect(W / 2 - 130, 0, 260, H);
   });
