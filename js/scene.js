@@ -2,7 +2,7 @@
 import * as T from "three";
 import { materials } from "./kit.js";
 import { createFinish } from "./finish.js";
-import { buildTown, TOWER, CAFE_AT } from "./town.js";
+import { buildTown, CAFE_AT } from "./town.js";
 import { evening } from "./evening.js";
 import { loadModel } from "./model.js";
 import { buildCafe, TABLE, DOOR, PAPER, BOOK, SHELF } from "./cafe.js";
@@ -15,12 +15,9 @@ const { x: tx, z: tz } = TABLE;
 // Where the camera stands (p) and looks (l) at each stop on the page.
 const STOPS = {
   above: { p: V(-1.5, 8.2, 121), l: V(0, 10.6, 0), fov: 36 },
+  glimpse: { p: V(0, 7.6, 104), l: V(-3, 9, 20), fov: 39 },
   college: { p: V(1.5, 7, 86), l: V(-9, 6.6, 40), fov: 42 },
-  friday: { p: V(-2, 14.5, 76), l: V(46, 17, -40), fov: 40 },
-  table: { p: V(3.4, 2.3, 55), l: V(11.6, 2.1, 43.5), fov: 44 },
-  print: { p: V(18.5, 2.3, 32), l: V(0, 9, 6), fov: 50 },
   clock: { p: V(10.5, 15.6, 25), l: V(0, 20.6, 6), fov: 40 },
-  who: { p: V(3, 2.6, 88), l: V(-16, 15, 118), fov: 52 },
   street: { p: V(-6.5, 2.2, 108.5), l: V(13, 4.6, 104), fov: 54 },
   projects: { p: inCafe(tx + 0.12, 1.32, tz + 1.12), l: inCafe(tx, 0.9, tz - 0.2), fov: 44 },
   experience: { p: inCafe(-0.7, 1.75, -8.1), l: inCafe(-0.9, 2.35, -14), fov: 46 },
@@ -31,8 +28,7 @@ const STOPS = {
 };
 // Points to pass through on the way from one stop to the next.
 const VIA = {
-  "table>print": [{ p: V(5, 2.4, 43), l: V(6, 6, 22) }, { p: V(8.5, 2.35, 33.5), l: V(3, 8, 10) }],
-  "clock>who": [{ p: V(3, 15, 52), l: V(-14, 13, 60) }],
+  "clock>street": [{ p: V(6, 13, 52), l: V(12, 12, 24) }, { p: V(-1, 6.5, 84), l: V(14, 6, 70) }],
   "street>projects": [{ p: inCafe(DOOR, 1.8, 5), l: inCafe(DOOR, 1.8, -5) }, { p: inCafe(DOOR, 1.62, 0.3), l: inCafe(1.9, 1.4, -6) }, { p: inCafe(2, 1.5, -1.6), l: inCafe(tx, 1, tz) }],
   "projects>experience": [{ p: inCafe(0.9, 1.7, -4.6), l: inCafe(0, 1.9, -11) }],
   "experience>awards": [{ p: inCafe(2.2, 1.78, -9.6), l: inCafe(3.2, 1.8, -14) }],
@@ -40,7 +36,7 @@ const VIA = {
   "interests>end": [{ p: inCafe(0.7, 1.7, -5.6), l: inCafe(1.2, 1.7, 0) }, { p: inCafe(DOOR, 1.75, -0.6), l: inCafe(DOOR, 1.9, 8) }, { p: inCafe(DOOR, 2, 3), l: inCafe(0, 3, 14) }, { p: V(-1, 7, 118), l: V(-1, 7, 60) }],
 };
 
-export async function start({ canvas, sections, print }) {
+export async function start({ canvas, sections }) {
   // Add ?old to the address to see the town from before Blender
   const old = location.search.includes("old");
   const load = (name) => (old ? null : loadModel(name, innerWidth < 800).catch((err) => { console.warn(`Using the simpler ${name}.`, err); return null; }));
@@ -87,10 +83,9 @@ export async function start({ canvas, sections, print }) {
 
   const finish = createFinish(renderer);
 
-  // ---- Layout: match the 3D courthouse to the one in the old photo ----
+  // ---- Layout ----
   const stops = sections.map((el) => ({ el, name: el.dataset.stop }));
-  let W = 0, H = 0, hero = { zoom: 1, sx: 0, sy: 0 };
-  const proj = new T.Vector3();
+  let W = 0, H = 0;
   function fovFor(f) { return W / H < 0.8 ? f * 1.38 : W / H < 1.2 ? f * 1.15 : f; }
   function layout() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -99,21 +94,11 @@ export async function start({ canvas, sections, print }) {
     camera.aspect = W / H;
     const y0 = scrollY;
     stops.forEach((s) => { const b = s.el.getBoundingClientRect(); s.a = b.top + y0; s.b = s.a + Math.max(0, b.height - innerHeight); });
-    // Two landmarks in the photo, as fractions of its width and height
-    const b = print.getBoundingClientRect(), top = b.top - print.closest(".pin").getBoundingClientRect().top;
-    const A = { x: b.left + b.width * 0.487, y: top + b.height * 0.2554 }, B = { x: b.left + b.width * 0.487, y: top + b.height * 0.8208 };
-    const s = STOPS.print;
-    camera.clearViewOffset(); camera.zoom = 1; camera.fov = fovFor(s.fov); camera.position.copy(s.p); camera.lookAt(s.l); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    const px = (v) => { proj.copy(v).project(camera); return { x: ((proj.x + 1) / 2) * W, y: ((1 - proj.y) / 2) * H }; };
-    const a = px(V(TOWER.x, TOWER.top - 1, TOWER.z)), c = px(V(TOWER.x, 0.3, 15));
-    const zoom = (B.y - A.y) / (c.y - a.y);
-    hero = { zoom, sx: A.x - (W / 2 + (a.x - W / 2) * zoom), sy: A.y - (H / 2 + (a.y - H / 2) * zoom) };
     dirty = true;
   }
 
   // How far to slide the picture so it isn't behind the text panel
   function shift(name) {
-    if (name === "print") return hero;
     if (name === "above") return { zoom: 1, sx: 0, sy: -H * 0.07 };
     const wide = W >= 860;
     if (name === "end") return { zoom: 1, sx: 0, sy: wide ? H * 0.08 : H * 0.1 };
@@ -155,7 +140,7 @@ export async function start({ canvas, sections, print }) {
     }
     camera.position.copy(P); camera.lookAt(L);
     const sway = P.distanceTo(L) * 0.022;
-    if (current !== "print") { camera.translateX(aim.x * sway * 1.6); camera.translateY(-aim.y * sway); camera.lookAt(L); }
+    camera.translateX(aim.x * sway * 1.6); camera.translateY(-aim.y * sway); camera.lookAt(L);
 
     // Inside the café the evening light fades and the lamps take over
     const inside = T.MathUtils.smoothstep(-local.z, -1.5, 2.5) * (Math.abs(local.x) < 6 ? 1 : 0);

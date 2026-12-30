@@ -10,7 +10,7 @@ const tell = () => { $("#oxford-time").textContent = new Date().toLocaleTimeStri
 tell(); setInterval(tell, 10000);
 
 /* ---------- Shadow behind the words, until the walk reaches the café ---------- */
-const growing = $("[data-stop=who]");
+const growing = $("[data-stop=clock]");
 const shade = () => root.classList.toggle("growing", growing.getBoundingClientRect().bottom > innerHeight * 0.55);
 addEventListener("scroll", shade, { passive: true }); addEventListener("resize", shade); shade();
 
@@ -46,7 +46,7 @@ async function open3D() {
   loading = true;
   try {
     const { start } = await import("./scene.js");
-    scene = await start({ canvas, sections: [...document.querySelectorAll("[data-stop]")], print: $("#print-photo") });
+    scene = await start({ canvas, sections: [...document.querySelectorAll("[data-stop]")] });
     window.__town = scene;
     pick(projects[0]);
     await Promise.all(projects.map((p) => p.querySelector("img").decode().catch(() => {})));

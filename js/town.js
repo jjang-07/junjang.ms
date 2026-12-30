@@ -355,8 +355,8 @@ export function woodCards() {
   return [card(5, 9, [84, 98, 50]), card(18, 8, [96, 104, 52]), card(31, 7, [112, 104, 50]), card(44, 12, [66, 84, 46])];
 }
 
-// Small things that make a street feel used: benches, planters, tables outside, a flag, stadium lights.
-function streetLife(k, M, scene, shrub) {
+// Small things that make a street feel used: benches, planters, tables outside, a flag.
+function streetLife(k, M, shrub) {
   const y = 0.15;
   for (const [s, z] of [[-1, 43.6], [1, 52.2]]) {
     k.at(place(s * 10.9, y, z, (-s * Math.PI) / 2), () => {
@@ -397,16 +397,6 @@ function streetLife(k, M, scene, shrub) {
     x.fillStyle = "#27304f"; x.fillRect(0, 0, 304, (400 * 7) / 13); x.fillStyle = "#e8e2d8"; x.font = "26px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
     for (let a = 0; a < 9; a++) for (let b = 0; b < (a % 2 ? 5 : 6); b++) x.fillText("★", 25 + b * 50 + (a % 2 ? 25 : 0), 23 + a * 21.5);
   }) }), cloth, place(6.65, 9.4, 18.4));
-  // Friday night: stadium lights past the rooftops
-  const haze = new T.SpriteMaterial({ map: canvasTexture(256, 256, (x) => {
-    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "rgba(255,250,236,1)"); g.addColorStop(0.1, "rgba(255,244,222,.5)"); g.addColorStop(0.4, "rgba(240,225,225,.12)"); g.addColorStop(1, "rgba(230,215,235,0)");
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  }), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85, fog: false });
-  for (const [x, z] of [[62, -92], [84, -112], [104, -74], [126, -94]]) {
-    k.cyl(M.post, 0.3, 0.55, 33, x, 0, z, 10);
-    k.at(place(x, 33, z, Math.atan2(-x, 76 - z)), () => { for (let a = 0; a < 3; a++) { k.box(M.dark, 6.4, 0.12, 0.2, 0, a * 1.1, 0); for (let b = 0; b < 6; b++) k.cyl(M.bulb, 0.42, 0.42, 0.5, -2.75 + b * 1.1, a * 1.1 + 0.15, 0.2, 12); } });
-    const s = new T.Sprite(haze); s.position.set(x, 34.5, z); s.scale.setScalar(34); scene.add(s);
-  }
 }
 
 export function buildTown(scene, M, model, street) {
@@ -493,7 +483,7 @@ export function buildTown(scene, M, model, street) {
     }
   };
   for (let i = 0; i < 26; i++) shrub((i % 2 ? 1 : -1) * (8 + r() * 14), 0.35, 11.8 + r() * 1.3, 0.5 + r() * 0.5);
-  streetLife(k, M, scene, shrub);
+  streetLife(k, M, shrub);
   // The planted beds and small trees along North Lamar, and hedges by the county building
   for (const [z, len] of [[74.4, 2.6], [117.6, 3.6]]) {
     k.box(M.walk, 3.4, 0.16, len, 8.1, 0, z); k.box(M.bark, 3.1, 0.17, len - 0.3, 8.1, 0, z);
