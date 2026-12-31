@@ -1,3 +1,3 @@
-# Jun Jang - Personal Site
+# junjang.ms
 
-Always a work in progress.
+My personal site - Always a work in progress.
