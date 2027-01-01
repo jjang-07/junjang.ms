@@ -16,7 +16,6 @@ const { x: tx, z: tz } = TABLE;
 const STOPS = {
   above: { p: V(-1.5, 8.2, 121), l: V(0, 10.6, 0), fov: 36 },
   glimpse: { p: V(0, 7.6, 104), l: V(-3, 9, 20), fov: 39 },
-  college: { p: V(1.5, 7, 86), l: V(-9, 6.6, 40), fov: 42 },
   clock: { p: V(10.5, 15.6, 25), l: V(0, 20.6, 6), fov: 40 },
   street: { p: V(-6.5, 2.2, 108.5), l: V(13, 4.6, 104), fov: 54 },
   projects: { p: inCafe(tx + 0.12, 1.32, tz + 1.12), l: inCafe(tx, 0.9, tz - 0.2), fov: 44 },
@@ -29,10 +28,11 @@ const STOPS = {
 // Points to pass through on the way from one stop to the next.
 const VIA = {
   "clock>street": [{ p: V(6, 13, 52), l: V(12, 12, 24) }, { p: V(-1, 6.5, 84), l: V(14, 6, 70) }],
-  "street>projects": [{ p: inCafe(DOOR, 1.8, 5), l: inCafe(DOOR, 1.8, -5) }, { p: inCafe(DOOR, 1.62, 0.3), l: inCafe(1.9, 1.4, -6) }, { p: inCafe(2, 1.5, -1.6), l: inCafe(tx, 1, tz) }],
-  "projects>experience": [{ p: inCafe(0.9, 1.7, -4.6), l: inCafe(0, 1.9, -11) }],
-  "experience>awards": [{ p: inCafe(2.2, 1.78, -9.6), l: inCafe(3.2, 1.8, -14) }],
-  "awards>publications": [{ p: inCafe(3.1, 1.85, -9.4), l: inCafe(2.2, 1.0, -9.8) }],
+  "street>experience": [{ p: inCafe(DOOR, 1.8, 5), l: inCafe(DOOR, 1.8, -5) }, { p: inCafe(DOOR, 1.65, 0.3), l: inCafe(1.2, 1.7, -8) }, { p: inCafe(0.7, 1.7, -4.2), l: inCafe(-0.3, 2, -12) }],
+  "experience>publications": [{ p: inCafe(0.7, 1.85, -7.9), l: inCafe(1.2, 1.3, -10.5) }],
+  "publications>projects": [{ p: inCafe(0.8, 1.8, -5.8), l: inCafe(2, 1.1, -7.2) }, { p: inCafe(1.2, 1.6, -3.4), l: inCafe(2.2, 0.95, -5) }],
+  "projects>awards": [{ p: inCafe(0.9, 1.7, -4.6), l: inCafe(1.9, 1.6, -11) }, { p: inCafe(2.9, 1.8, -8.6), l: inCafe(3.8, 1.7, -14) }],
+  "awards>interests": [{ p: inCafe(1.6, 1.85, -8.6), l: inCafe(-0.4, 1.1, -10) }],
   "interests>end": [{ p: inCafe(0.7, 1.7, -5.6), l: inCafe(1.2, 1.7, 0) }, { p: inCafe(DOOR, 1.75, -0.6), l: inCafe(DOOR, 1.9, 8) }, { p: inCafe(DOOR, 2, 3), l: inCafe(0, 3, 14) }, { p: V(-1, 7, 118), l: V(-1, 7, 60) }],
 };
 

@@ -57,8 +57,12 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .title p { margin-top: 14px; font-size: 20px; max-width: 34em; text-wrap: pretty; }
 
 /* Stops along the walk */
-.stop { height: 165vh; margin-top: 105vh; }
-.stop:has(.note) { height: 130vh; margin-top: 80vh; }
+/* --walk: scrolling to get there. --hold: how long the words stay, counting the screen itself (100vh) */
+.stop { height: var(--hold, 165vh); margin-top: var(--walk, 105vh); }
+.stop:has(.note) { height: var(--hold, 130vh); margin-top: var(--walk, 80vh); }
+/* Home: a short town, so Experience comes up early */
+[data-stop="glimpse"], [data-stop="clock"], [data-stop="street"] { --hold: 112vh; --walk: 45vh; }
+[data-stop="experience"], [data-stop="publications"] { --hold: 145vh; --walk: 70vh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 72px clamp(20px, 5vw, 84px) 24px; }
 .panel { width: min(37vw, 470px); min-width: 380px; max-height: 100%; overflow: auto; overscroll-behavior: auto; background: var(--paper); padding: 28px 30px 30px; border-radius: 2px; box-shadow: 0 1px 2px rgba(20, 10, 5, .35), 0 20px 40px -10px rgba(20, 10, 5, .5); scrollbar-width: thin; scrollbar-color: #b59f86 transparent; }
 .panel h2 { font-size: clamp(25px, 2.3vw, 33px); line-height: 1.15; color: var(--ink); margin-bottom: 14px; }

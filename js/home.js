@@ -27,6 +27,19 @@ const mark = () => {
 };
 addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 
+/* ---------- Links to a section cut straight to it, with no walk in between ---------- */
+root.style.scrollBehavior = "auto"; // also covers the back button
+document.querySelectorAll("a[href^='#']").forEach((a) => a.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const el = $(a.getAttribute("href"));
+  if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+  el.scrollIntoView();
+  el.tabIndex = -1; el.focus({ preventScroll: true });
+  scene?.snap();
+}));
+addEventListener("popstate", () => requestAnimationFrame(() => requestAnimationFrame(() => scene?.snap())));
+
 /* ---------- Project list drives the laptop screen ---------- */
 const projects = [...document.querySelectorAll("[data-project]")];
 function pick(el) {
