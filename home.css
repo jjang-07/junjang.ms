@@ -27,7 +27,6 @@ button { font: 500 15px/1 var(--text); color: inherit; cursor: pointer; }
 /* One even shadow behind the words, from the opening until the café */
 .shade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s; background: linear-gradient(transparent 42%, rgba(22, 15, 22, .5) 68%, rgba(22, 15, 22, .82)); }
 .growing .shade { opacity: 1; }
-.growing.daytime .shade { opacity: .74; }
 main { position: relative; pointer-events: none; }
 .panel, .title, .signoff { pointer-events: auto; }
 .skip { position: fixed; top: -80px; left: 16px; z-index: 9; background: var(--paper); padding: 12px 16px; }
@@ -57,8 +56,12 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .title p { margin-top: 14px; font-size: 20px; max-width: 34em; text-wrap: pretty; }
 
 /* Stops along the walk */
-.stop { height: 165vh; margin-top: 105vh; }
-.stop:has(.note) { height: 130vh; margin-top: 80vh; }
+/* --walk: scrolling to get there. --hold: how long the words stay, counting the screen itself (100vh) */
+.stop { height: var(--hold, 165vh); margin-top: var(--walk, 105vh); }
+.stop:has(.note) { height: var(--hold, 130vh); margin-top: var(--walk, 80vh); }
+/* Home: a short town, so Experience comes up early */
+[data-stop="glimpse"], [data-stop="clock"], [data-stop="street"] { --hold: 112vh; --walk: 45vh; }
+[data-stop="experience"], [data-stop="publications"] { --hold: 145vh; --walk: 70vh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 72px clamp(20px, 5vw, 84px) 24px; }
 .panel { width: min(37vw, 470px); min-width: 380px; max-height: 100%; overflow: auto; overscroll-behavior: auto; background: var(--paper); padding: 28px 30px 30px; border-radius: 2px; box-shadow: 0 1px 2px rgba(20, 10, 5, .35), 0 20px 40px -10px rgba(20, 10, 5, .5); scrollbar-width: thin; scrollbar-color: #b59f86 transparent; }
 .panel h2 { font-size: clamp(25px, 2.3vw, 33px); line-height: 1.15; color: var(--ink); margin-bottom: 14px; }
@@ -89,20 +92,6 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .panel > .jobs + h3 { padding-top: 11px; margin-top: 11px; border-top: 1px solid var(--line); }
 .go { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--brick); }
 
-/* Off the clock: teleports get a longer stretch of scroll */
-.trip .far { margin-top: 190vh; }
-.trip .stop:last-child { height: 115vh; }
-.note .next a + a { margin-left: 18px; }
-
-/* Homecoming photo, cut out of the paper by hand */
-.cutout { display: flow-root; pointer-events: auto; position: absolute; right: clamp(24px, 7vw, 130px); top: 50%; width: min(38vw, 540px); transform: translateY(-52%) rotate(1.4deg); filter: drop-shadow(0 1px 1px rgba(10, 8, 6, .5)) drop-shadow(0 16px 22px rgba(10, 8, 6, .5)); }
-.cutout::before { content: ""; position: absolute; inset: 0; background: #e9e4d8; clip-path: polygon(0 .8%, 31% 0, 64% .9%, 100% .2%, 99.3% 38%, 100% 71%, 99.2% 100%, 58% 99.1%, 22% 100%, .6% 99.3%, 0 62%, .8% 27%); }
-.cutout img { position: relative; width: calc(100% - 32px); height: auto; margin: 16px 16px 0; filter: saturate(.8) contrast(.94) sepia(.08); }
-.cutout figcaption { position: relative; padding: 9px 16px 16px; font: 15px/1.4 var(--head); color: #2a2723; }
-
-/* In 3D this photo hangs on the fence, so the image here is only for screen readers and the plain version */
-.onfence { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-
 /* End */
 .last { margin-top: 130vh; height: 100vh; height: 100svh; display: flex; align-items: flex-end; padding: 0 clamp(20px, 5vw, 84px) 5vh; background: linear-gradient(transparent 45%, rgba(20, 17, 26, .86) 82%); color: var(--cream); }
 .signoff h2 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1; margin-bottom: 14px; }
@@ -130,8 +119,6 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
   .panel.note { padding: 0; }
   .note h2 { font-size: 34px; }
   .note p { font-size: 18px; }
-  .cutout { left: 50%; right: auto; top: 76px; width: min(82vw, 46svh); transform: translateX(-50%) rotate(1.2deg); }
-  .cutout figcaption { font-size: 14px; }
 }
 
 /* Plain version: same words, no 3D */
@@ -148,11 +135,9 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .plain :is(.hero, .stop, .pin, .last) { height: auto; margin-top: 0; padding: 0; display: block; background: none; }
 .plain .title { position: static; transform: none; width: auto; color: var(--ink); text-shadow: none; }
 .plain .panel { width: auto; max-height: none; background: none; box-shadow: none; padding: 0; margin-top: 60px; }
-.plain :is(.shade, .only3d) { display: none; }
+.plain .shade { display: none; }
 .plain .note h2, .plain .note p { color: var(--ink); }
 .plain [data-stop="street"] { display: none; }
-.plain .cutout { position: relative; inset: auto; width: auto; max-width: 540px; margin-top: 24px; transform: none; }
-.plain .onfence { position: static; width: 100%; max-width: 540px; height: auto; clip-path: none; margin-top: 24px; }
 .plain .signoff { color: var(--ink); margin-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #town, .projects img { transition: none; } }
 
