@@ -3,7 +3,7 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const title = document.title;
 const open = () => document.getElementById(location.hash.slice(1));
-const strip = (id) => document.querySelector(`.strips a[href="#${id}"] img`);
+const slide = (id) => document.querySelector(`.slides a[href="#${id}"] img`);
 
 function named() { const el = open(); document.title = el ? `${el.querySelector("h2").textContent} · Jun Jang` : title; }
 addEventListener("hashchange", named); named();
@@ -15,16 +15,16 @@ document.querySelectorAll("main a[href^='#']").forEach((a) => a.addEventListener
   const change = () => {
     location.hash = to;
     scrollTo(0, 0);
-    (open()?.querySelector(".ways a") ?? strip(from?.id)?.parentElement)?.focus({ preventScroll: true });
+    (open()?.querySelector(".ways a") ?? slide(from?.id)?.parentElement)?.focus({ preventScroll: true });
   };
   if (!document.startViewTransition || calm.matches) return change();
-  const before = from ? from.querySelector(":scope > img") : strip(to);
+  const before = from ? from.querySelector(":scope > img") : slide(to);
   let after;
   before.style.viewTransitionName = "photo";
   const move = document.startViewTransition(() => {
     before.style.viewTransitionName = "";
     change();
-    after = open()?.querySelector(":scope > img") ?? strip(from.id);
+    after = open()?.querySelector(":scope > img") ?? slide(from.id);
     after.style.viewTransitionName = "photo";
   });
   move.finished.finally(() => { after.style.viewTransitionName = ""; });
