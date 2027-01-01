@@ -1,31 +1,31 @@
-// Off the clock: starts the 3D trip, or shows the same words as a plain page.
-const root = document.documentElement, $ = (q) => document.querySelector(q), toggle = $("#plain-toggle");
-const saved = (() => { try { return localStorage.getItem("plain"); } catch { return null; } })();
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let trip, loading;
+// Off the clock: the page already works with plain links. This adds the animation where
+// the photo you click grows into the photo on its own page (and shrinks back again).
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const title = document.title;
+const open = () => document.getElementById(location.hash.slice(1));
+const strip = (id) => document.querySelector(`.strips a[href="#${id}"] img`);
 
-function setPlain(plain) { root.classList.toggle("plain", plain); toggle.textContent = plain ? "3D version" : "Plain version"; }
-async function open3D() {
-  if (trip) return trip.layout();
-  if (loading) return;
-  loading = true;
-  try {
-    const { start } = await import("./trip.js");
-    trip = window.__trip = await start({ canvas: $("#town"), sections: [...document.querySelectorAll("[data-stop]")], calm });
-    root.classList.add("ready");
-  } catch (err) {
-    console.error("3D view unavailable, showing the plain version.", err);
-    setPlain(true); toggle.hidden = true;
-  }
-  loading = false;
-}
-toggle.onclick = () => {
-  const plain = !root.classList.contains("plain");
-  setPlain(plain);
-  try { localStorage.setItem("plain", plain ? "1" : "0"); } catch {}
-  if (!plain) open3D();
-  scrollTo(0, 0);
-};
-const plain = saved === null ? calm : saved === "1";
-setPlain(plain);
-if (!plain) open3D();
+function named() { const el = open(); document.title = el ? `${el.querySelector("h2").textContent} · Jun Jang` : title; }
+addEventListener("hashchange", named); named();
+
+document.querySelectorAll("main a[href^='#']").forEach((a) => a.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const from = open(), to = a.hash.slice(1);
+  const change = () => {
+    location.hash = to;
+    scrollTo(0, 0);
+    (open()?.querySelector(".ways a") ?? strip(from?.id)?.parentElement)?.focus({ preventScroll: true });
+  };
+  if (!document.startViewTransition || calm.matches) return change();
+  const before = from ? from.querySelector(":scope > img") : strip(to);
+  let after;
+  before.style.viewTransitionName = "photo";
+  const move = document.startViewTransition(() => {
+    before.style.viewTransitionName = "";
+    change();
+    after = open()?.querySelector(":scope > img") ?? strip(from.id);
+    after.style.viewTransitionName = "photo";
+  });
+  move.finished.finally(() => { after.style.viewTransitionName = ""; });
+}));

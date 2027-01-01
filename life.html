@@ -1,101 +1,86 @@
 <!doctype html>
-<html lang="en" class="growing">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Off the clock · Jun Jang</title>
-  <meta name="description" content="Jun Jang outside of work. A trip from the Oxford Square to Rowan Oak, a Friday night at Bobby Holcomb Field and the pickleball courts.">
-  <meta name="theme-color" content="#1a1d33">
+  <title>Away from the computer · Jun Jang</title>
+  <meta name="description" content="Jun Jang away from the computer: Rowan Oak, homecoming and pickleball in Oxford, Mississippi.">
+  <meta name="theme-color" content="#14110f">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Libre+Caslon+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="home.css">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+  <link rel="stylesheet" href="life.css">
   <script type="module" src="js/life.js"></script>
-  <noscript><style>#town, #plain-toggle { display: none }</style></noscript>
 </head>
-<body class="trip">
-  <canvas id="town" aria-hidden="true"></canvas>
-  <div class="shade" aria-hidden="true"></div>
+<body class="life">
   <header class="bar">
     <nav aria-label="Pages">
       <a href="index.html">Jun Jang</a>
       <a href="life.html" aria-current="page">Off the clock</a>
       <a href="writing.html">Writing</a>
     </nav>
-    <button id="plain-toggle" type="button">Plain version</button>
   </header>
 
+  <!-- To add a moment: copy one <a> in the strips and one <article>, and give both the same name (#name and id="name"). -->
   <main>
-    <section class="hero" data-stop="square">
-      <div class="title">
-        <h1>off the clock</h1>
-        <p>the stuff that doesn’t go on a resume.<span class="only3d"> scroll, and hold on.</span></p>
+    <section class="front">
+      <div class="intro">
+        <h1>away from the computer</h1>
+        <p>the stuff that doesn’t go on a resume.</p>
       </div>
+      <nav class="strips" aria-label="Moments">
+        <a href="#rowan-oak"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rowan%20Oak%2C%20Oxford%2C%20Mississippi.jpg?width=1280" alt="" style="object-position: 50% 62%"><span>rowan oak</span></a>
+        <a href="#homecoming"><img src="assets/homecoming.webp" alt="" style="object-position: 69% 50%"><span>homecoming</span></a>
+        <a href="#summer"><img src="assets/summer.webp" alt="" style="object-position: 34% 100%"><span>peak summer life</span></a>
+        <a href="#hoodie-season"><img src="assets/pickleball.webp" alt="" style="object-position: 36% 50%"><span>hoodie season</span></a>
+      </nav>
     </section>
 
-    <section class="stop far" data-stop="rowan">
-      <div class="pin"><div class="panel note">
+    <article id="rowan-oak" class="wide">
+      <p class="ways"><a href="#">all of them</a> <a href="#homecoming">next: homecoming</a></p>
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rowan%20Oak%2C%20Oxford%2C%20Mississippi.jpg?width=1280" alt="A brick path between tall cedars, leading to the white columns of Rowan Oak." style="object-position: 50% 72%">
+      <div class="words">
         <h2>rowan oak</h2>
-        <p>william faulkner’s old house, and where i go for time in nature.</p>
-      </div></div>
-    </section>
-
-    <section class="stop" data-stop="woods">
-      <div class="pin"><div class="panel note">
-        <h2>bailey’s woods</h2>
-        <p>the trail starts by the house and runs through the trees to the university museum.</p>
-      </div></div>
-    </section>
-
-    <section class="stop far" data-stop="school">
-      <div class="pin"><div class="panel note">
-        <h2>oxford high</h2>
-        <p>my brother yoon and i went here. we were on the same vex robotics team, too.</p>
-      </div></div>
-    </section>
-
-    <section class="stop" data-stop="field">
-      <div class="pin"><div class="panel note">
-        <h2>friday night lights</h2>
-        <p>bobby holcomb field. in the fall, this is where everybody is.</p>
-      </div></div>
-    </section>
-
-    <section class="stop" data-stop="homecoming">
-      <div class="pin"><div class="panel note">
-        <h2>my favorite one was homecoming</h2>
-        <p>senior fall, september 2025. i was homecoming king. <a href="https://oxfordeagle.com/2025/09/27/oxfords-homecoming-king-and-queen/">the oxford eagle ran it</a>.</p>
+        <div>
+          <p>william faulkner’s old house, and where i go for time in nature.</p>
+          <p>bailey’s woods trail starts by the house and runs through the trees to the university museum.</p>
+          <p class="credit">photo by miketnorton, cropped, from <a href="https://commons.wikimedia.org/wiki/File:Rowan_Oak,_Oxford,_Mississippi.jpg">wikimedia commons</a> (<a href="https://creativecommons.org/licenses/by/2.0/">cc by 2.0</a>)</p>
+        </div>
       </div>
-      <figure class="cutout">
-        <img src="assets/homecoming.webp" width="622" height="478" loading="lazy" alt="Jun in a tuxedo and a blue homecoming crown on the football field, next to the homecoming queen, who is holding roses.">
-        <figcaption>The Oxford Eagle, September 27, 2025. Photo by Bruce Newman.</figcaption>
-      </figure></div>
-    </section>
+    </article>
 
-    <section class="stop" data-stop="lights">
-      <div class="pin"><div class="panel note">
-        <h2>and there’s music</h2>
-        <p>it’s the thing i do when i’m not doing the rest.</p>
-      </div></div>
-    </section>
+    <article id="homecoming">
+      <p class="ways"><a href="#">all of them</a> <a href="#summer">next: peak summer life</a></p>
+      <img src="assets/homecoming.webp" width="622" height="478" alt="Jun in a tuxedo and a blue homecoming crown on the football field, next to the homecoming queen, who is holding roses.">
+      <div class="words">
+        <h2>homecoming</h2>
+        <div>
+          <p>bobby holcomb field, oxford high. on friday nights in the fall, this is where everybody is.</p>
+          <p>my favorite one was senior fall, september 2025. i was homecoming king, and <a href="https://oxfordeagle.com/2025/09/27/oxfords-homecoming-king-and-queen/">the oxford eagle ran it</a>.</p>
+          <p class="credit">photo by bruce newman, the oxford eagle, september 27, 2025</p>
+        </div>
+      </div>
+    </article>
 
-    <section class="stop far" data-stop="courts">
-      <div class="pin"><div class="panel note">
+    <article id="summer">
+      <p class="ways"><a href="#">all of them</a> <a href="#hoodie-season">next: hoodie season</a></p>
+      <img src="assets/summer.webp" width="1090" height="1522" alt="A group of friends huddled on a blue pickleball court under a pink and orange sunset.">
+      <div class="words">
         <h2>peak summer life</h2>
-        <p>pickleball with my friends until the sun goes down.</p>
-      </div></div>
-    </section>
-
-    <section class="stop" data-stop="friends">
-      <div class="pin"><div class="panel note">
-        <h2>hoodie season, too</h2>
-        <p>it’s just as good in the fall.</p>
-        <p class="next"><a href="index.html">back to the square</a> <a href="writing.html">read my writing</a></p>
+        <div><p>pickleball with my friends until the sun goes down.</p></div>
       </div>
-      <img class="onfence" src="assets/pickleball.webp" width="1024" height="768" alt="Jun and a friend in hoodies on a pickleball court in the fall, smiling with their paddles crossed."></div>
-    </section>
+    </article>
+
+    <article id="hoodie-season">
+      <p class="ways"><a href="#">all of them</a> <a href="#rowan-oak">next: rowan oak</a></p>
+      <img src="assets/pickleball.webp" width="1024" height="768" alt="Jun and a friend in hoodies on a pickleball court in the fall, smiling with their paddles crossed.">
+      <div class="words">
+        <h2>hoodie season</h2>
+        <div><p>still pickleball. it’s just as good in the fall.</p></div>
+      </div>
+    </article>
   </main>
 </body>
 </html>
