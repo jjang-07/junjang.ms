@@ -16,7 +16,7 @@ const { x: tx, z: tz } = TABLE;
 const STOPS = {
   above: { p: V(-1.5, 8.2, 121), l: V(0, 10.6, 0), fov: 36 },
   glimpse: { p: V(0, 7.6, 104), l: V(-3, 9, 20), fov: 39 },
-  clock: { p: V(10.5, 15.6, 25), l: V(0, 20.6, 6), fov: 40 },
+  clock: { p: V(8.4, 15.6, 25.6), l: V(0, 20.6, 6), fov: 40 },
   street: { p: V(-6.5, 2.2, 108.5), l: V(13, 4.6, 104), fov: 54 },
   projects: { p: inCafe(tx + 0.12, 1.32, tz + 1.12), l: inCafe(tx, 0.9, tz - 0.2), fov: 44 },
   experience: { p: inCafe(-0.7, 1.75, -8.1), l: inCafe(-0.9, 2.35, -14), fov: 46 },
@@ -50,7 +50,7 @@ export async function start({ canvas, sections }) {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(45, 1, 0.05, 700);
-  const { hemi, sun, bake } = evening(renderer, scene);
+  const { hemi, sun, bake, dir } = evening(renderer, scene);
   const inside = new T.Scene(), block = (c, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(...c), side: T.DoubleSide })); m.position.set(x, y, z); inside.add(m); };
   block([0.035, 0.036, 0.03], 14, 4.2, 12, 0, 0.6, 0); block([0.06, 0.04, 0.028], 14, 0.1, 12, 0, -1.4, 0);
   for (const z of [-4, -1.4, 1.4, 4]) block([1.1, 0.8, 0.72], 0.1, 2.4, 2, -6.8, 0.8, z);
@@ -116,6 +116,7 @@ export async function start({ canvas, sections }) {
     return curves.get(key);
   }
 
+  const light = { dir, amount: 1 };
   let at = scrollY, look = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, current = "", reach = 1.5;
   function pose(y) {
     let i = 0;
@@ -144,7 +145,7 @@ export async function start({ canvas, sections }) {
 
     // Inside the café the evening light fades and the lamps take over
     const inside = T.MathUtils.smoothstep(-local.z, -1.5, 2.5) * (Math.abs(local.x) < 6 ? 1 : 0);
-    hemi.intensity = mix(0.95, 0.22, inside); sun.intensity = mix(4.2, 3, inside); reach = mix(1.5, 0.3, inside); renderer.toneMappingExposure = mix(1.4, 1.5, inside);
+    hemi.intensity = mix(1, 0.22, inside); sun.intensity = mix(9, 4, inside); light.amount = 1 - inside; reach = mix(1.5, 0.3, inside); renderer.toneMappingExposure = mix(1.4, 1.5, inside);
     const near = 1 - T.MathUtils.smoothstep(away, 3, 8);
     cafe.door.rotation.y = 1.75 * (Math.abs(local.x - DOOR) < 3 ? T.MathUtils.smoothstep(near, 0, 0.55) : 0);
     return inside;
@@ -175,10 +176,10 @@ export async function start({ canvas, sections }) {
     aim.x += ((aim.tx || 0) - aim.x) * ease * 0.6; aim.y += ((aim.ty || 0) - aim.y) * ease * 0.6;
     const inside = pose(at);
     const moving = Math.abs(at - before) > 0.01 || Math.abs(ax - aim.x) + Math.abs(ay - aim.y) > 0.0002;
-    if (W && H && (dirty || moving || inside > 0.5)) { cafe.tick(now / 1000); finish.render(scene, camera, reach); dirty = false; }
+    if (W && H && (dirty || moving || inside > 0.5)) { cafe.tick(now / 1000); finish.render(scene, camera, reach, null, light); dirty = false; }
   }
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  pose(at); finish.render(scene, camera, reach);
+  pose(at); finish.render(scene, camera, reach, null, light);
   requestAnimationFrame(frame);
 
   return {

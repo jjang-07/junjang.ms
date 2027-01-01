@@ -1,4 +1,4 @@
-// The "camera": contact shadows in corners, a little glow around lamps, then color and film grain.
+// The "camera": contact shadows in corners, glow around lamps, sunlight caught in the haze, then color and film grain.
 import * as T from "three";
 
 const quadVert = "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }";
@@ -9,7 +9,7 @@ export function createFinish(renderer) {
   const half = { type: T.HalfFloatType, depthBuffer: false };
   const main = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
   main.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
-  const ao = new T.WebGLRenderTarget(4, 4, half), aoB = ao.clone(), g1 = ao.clone(), g2 = ao.clone();
+  const ao = new T.WebGLRenderTarget(4, 4, half), aoB = ao.clone(), g1 = ao.clone(), g2 = ao.clone(), rays = ao.clone();
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new T.Scene();
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const draw = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(scene, cam); };
@@ -41,12 +41,22 @@ export function createFinish(renderer) {
     void main(){ vec3 s=vec3(0.); float w=0.;
       for(int i=-8;i<=8;i++){ float k=exp(-float(i*i)/26.); vec3 c=min(texture2D(map,vUv+dir*float(i)).rgb,vec3(6.)); float l=max(c.r,max(c.g,c.b)); s+=c*max(0.,l-cut)/max(l,.001)*k; w+=k; }
       gl_FragColor=vec4(s/w,1.); }`);
-  const out = pass({ map: u(main.texture), ao: u(aoB.texture), glow: u(g2.texture), shade: u(1), seed: u(0), rush: u(0), veil: u(0), travel: u(0), aspect: u(1), mid: u(new T.Vector2(0.5, 0.5)) }, `uniform sampler2D map, ao, glow; uniform float shade, seed, rush, veil, travel, aspect; uniform vec2 mid;
+  // Shafts of light: walk from each spot toward the sun and add up how much open sky is on the way
+  const rayMat = pass({ map: u(main.texture), depth: u(main.depthTexture), sun: u(new T.Vector2()), aspect: u(1) }, `uniform sampler2D map, depth; uniform vec2 sun; uniform float aspect;
+    void main(){ vec2 d=sun-vUv; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), s=0., w=0.;
+      for(int i=0;i<36;i++){ float t=(float(i)+j)/36.; vec2 p=vUv+d*t; float k=.25+t;
+        if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.) s+=step(.99999,texture2D(depth,p).x)*k*min(texture2D(map,p).r,4.)*.4; w+=k; }
+      float r=length(d*vec2(aspect,1.)); gl_FragColor=vec4(vec3(s/w*exp(-r*2.4)),1.); }`);
+  const out = pass({ rays: u(rays.texture), depth: u(main.depthTexture), inv: u(new T.Matrix4()), sunDir: u(new T.Vector3()), sunny: u(0), shafts: u(0), map: u(main.texture), ao: u(aoB.texture), glow: u(g2.texture), shade: u(1), seed: u(0), rush: u(0), veil: u(0), travel: u(0), aspect: u(1), mid: u(new T.Vector2(0.5, 0.5)) }, `uniform sampler2D map, ao, glow, rays, depth; uniform mat4 inv; uniform vec3 sunDir; uniform float sunny, shafts, shade, seed, rush, veil, travel, aspect; uniform vec2 mid;
     #include <common>
     #include <dithering_pars_fragment>
     void main(){
       vec3 c=texture2D(map,vUv).rgb; float a=mix(1.,texture2D(ao,vUv).x,shade), l=dot(c,vec3(.3,.6,.1));
       c*=mix(vec3(a),vec3(1.),smoothstep(.7,2.,l)); c+=texture2D(glow,vUv).rgb*.32;
+      if(sunny>.001){ float z=texture2D(depth,vUv).x; // haze: far things soften, and glow if they are toward the sun
+        if(z<.99999){ vec4 v=inv*vec4(vec3(vUv,z)*2.-1.,1.); vec3 p=v.xyz/v.w; float far=length(p), f=max(dot(p/far,sunDir),0.);
+          float thick=(1.-exp(-max(0.,far-12.)/420.))*sunny; c=mix(c,mix(vec3(.36,.28,.36),vec3(1.25,.45,.17),pow(f,5.)),thick*(.22+.5*f*f)); }
+        c+=vec3(1.,.52,.2)*texture2D(rays,vUv).r*shafts; }
       if(rush>.001||veil>.001){ // teleport: smear outward from where the camera is heading, then streaks of light
         vec2 d=vUv-mid; float j=rand(gl_FragCoord.xy*.013); vec3 s=vec3(0.);
         for(int i=0;i<18;i++) s+=min(texture2D(map,vUv-d*rush*.5*(float(i)+j)/18.).rgb,vec3(5.));
@@ -59,22 +69,23 @@ export function createFinish(renderer) {
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       vec3 g=gl_FragColor.rgb; float y=dot(g,vec3(.2126,.7152,.0722));
-      g=mix(vec3(y),g,1.02); g=pow(max(g,0.),vec3(1.2))*1.16;
+      g=mix(vec3(y),g,mix(1.02,1.12,sunny)); g=pow(max(g,0.),vec3(1.2))*1.16;
       vec2 e=vUv-.5; g*=1.-dot(e,e)*.5; gl_FragColor.rgb=g;
       #include <colorspace_fragment>
       gl_FragColor.rgb+=(rand(gl_FragCoord.xy*.01+seed)-.5)*.022;
     }`);
   out.toneMapped = true;
+  const dir = new T.Vector3(), at = new T.Vector3();
 
   return {
     size(w, h, ratio, small) {
       const W = Math.round(w * ratio), H = Math.round(h * ratio), k = small ? 0.5 : 0.6;
       main.setSize(W, H); main.depthTexture.image.width = W; main.depthTexture.image.height = H;
       for (const t of [ao, aoB]) t.setSize(Math.round(W * k), Math.round(H * k));
-      for (const t of [g1, g2]) t.setSize(W >> 2, H >> 2);
+      for (const t of [g1, g2, rays]) t.setSize(W >> 2, H >> 2);
       aoMat.uniforms.px.value.set(1 / (W * k), 1 / (H * k)); blurMat.uniforms.px.value.copy(aoMat.uniforms.px.value);
     },
-    render(world, camera, radius, trip) {
+    render(world, camera, radius, trip, sun) {
       renderer.setRenderTarget(main); renderer.render(world, camera);
       const A = aoMat.uniforms;
       A.inv.value.copy(camera.projectionMatrixInverse); blurMat.uniforms.inv.value.copy(camera.projectionMatrixInverse);
@@ -84,6 +95,18 @@ export function createFinish(renderer) {
       G.map.value = main.texture; G.cut.value = 0.95; G.dir.value.set(1.6 / g1.width, 0); draw(glowMat, g1);
       G.map.value = g1.texture; G.cut.value = 0; G.dir.value.set(0, 1.6 / g1.height); draw(glowMat, g2);
       const O = out.uniforms;
+      O.sunny.value = sun?.amount ?? 0; O.shafts.value = 0;
+      if (O.sunny.value > 0.001) {
+        O.inv.value.copy(camera.projectionMatrixInverse);
+        dir.copy(sun.dir).transformDirection(camera.matrixWorldInverse); O.sunDir.value.copy(dir);
+        if (dir.z < -0.15) {
+          at.copy(dir).multiplyScalar(300).applyMatrix4(camera.projectionMatrix);
+          const x = at.x * 0.5 + 0.5, y = at.y * 0.5 + 0.5, off = Math.max(0, Math.abs(at.x) - 1, Math.abs(at.y) - 1);
+          O.shafts.value = 0.5 * O.sunny.value * Math.max(0, 1 - off / 0.8);
+          rayMat.uniforms.sun.value.set(x, y); rayMat.uniforms.aspect.value = main.width / main.height;
+          if (O.shafts.value > 0) draw(rayMat, rays);
+        }
+      }
       O.rush.value = trip?.rush ?? 0; O.veil.value = trip?.veil ?? 0; O.travel.value = trip?.travel ?? 0; O.aspect.value = main.width / main.height;
       if (trip) O.mid.value.copy(trip.mid);
       draw(out, null);

@@ -9,6 +9,8 @@
   --head: "Libre Caslon Text", Georgia, serif;
   --text: "Hanken Grotesk", Arial, sans-serif;
 }
+/* The plain pages are dark unless the visitor picks light (js/theme.js) */
+html:is(.plain, :has(.reading, .life)):not([data-theme="light"]) { color-scheme: dark; --paper: #362e29; --ink: #f3e8d6; --soft: #c9b9a5; --brick: #f0a886; --line: rgba(243, 232, 214, .2); }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--dusk); scrollbar-color: #a0705a var(--dusk); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 400 17px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
@@ -17,7 +19,7 @@ ul { list-style: none; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
-::selection { background: var(--brick); color: var(--cream); }
+::selection { background: #9b3520; color: #fff3dc; }
 :focus-visible { outline: 3px solid #e6a850; outline-offset: 3px; border-radius: 2px; }
 h1, h2 { font-family: var(--head); font-weight: 400; letter-spacing: -.015em; text-wrap: balance; }
 button { font: 500 15px/1 var(--text); color: inherit; cursor: pointer; }
@@ -46,6 +48,15 @@ main { position: relative; pointer-events: none; }
 .rail [aria-current] { background: var(--cream); color: var(--ink); }
 #plain-toggle { background: rgba(24, 27, 44, .55); border: 1px solid rgba(255, 243, 220, .5); border-radius: 3px; padding: 10px 13px; white-space: nowrap; }
 #plain-toggle:hover { background: var(--cream); color: var(--ink); }
+
+/* Dark / light button, only on the plain pages */
+#theme { display: none; margin-left: auto; padding: 10px; border: 0; background: none; color: inherit; border-radius: 50%; }
+:is(.plain, .reading, .life) #theme { display: block; }
+#theme svg { display: block; transition: rotate .45s cubic-bezier(.2, .8, .2, 1); }
+#theme:hover svg { rotate: 40deg; }
+[data-theme="light"] #theme svg { rotate: 180deg; }
+[data-theme="light"] #theme:hover svg { rotate: 220deg; }
+.waving::view-transition-old(root), .waving::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Opening: looking up the street */
 .hero { position: relative; height: 100vh; height: 100svh; }
@@ -102,7 +113,11 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 
 @media (max-width: 859px) {
   .bar { padding: 10px 16px; }
-  .bar nav { gap: 14px; }
+  .bar { gap: 8px; }
+  .bar nav { gap: 12px; }
+  #theme { padding: 8px; }
+  .bar a { white-space: nowrap; }
+  #plain-toggle span { display: none; }
   .bar a { font-size: 15px; }
   #plain-toggle { font-size: 14px; padding: 9px 10px; }
   .rail { inset: 57px 0 auto; transform: none; }
@@ -125,7 +140,7 @@ h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.1; max-width: 17em; }
 .plain { background: var(--paper); scrollbar-color: #b59f86 var(--paper); }
 .plain #town { display: none; }
 .plain .bar { position: static; color: var(--ink); background: none; }
-.plain #plain-toggle { background: none; border-color: rgba(42, 29, 22, .45); }
+.plain #plain-toggle { background: none; border-color: color-mix(in srgb, var(--ink) 50%, transparent); }
 .plain #plain-toggle:hover { background: var(--ink); color: var(--paper); }
 .plain .rail { position: static; transform: none; max-width: 760px; margin: 0 auto; padding: 8px 8px 0; color: var(--ink); }
 .plain .rail ul { display: flex; flex-wrap: wrap; background: none; overflow: visible; }

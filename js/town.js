@@ -98,7 +98,7 @@ function courthouse(kit, M, scene, model) {
   k.box(M.trim, 7.6, 0.35, 7.6, tx, 15.5, tz);
   k.box(M.white, 5.5, 5.7, 5.5, tx, 15.8, tz);
   const metalRound = (geo, m) => k.add(M.copper, geo, m);
-  const face = new T.MeshStandardMaterial({ map: clockFace(), roughness: 0.7, emissive: 0xffe2ae, emissiveIntensity: 0.1 });
+  const face = new T.MeshStandardMaterial({ map: clockFace(), roughness: 0.7, emissive: 0xffdca4, emissiveIntensity: 0.42 });
   const hands = [];
   for (let i = 0; i < 4; i++) {
     const turn = (i * Math.PI) / 2;
@@ -302,33 +302,41 @@ export function tree(k, M, x, z, size, seed) {
   grow(new T.Vector3(x, 0, z), new T.Vector3(0.05, 1, 0).normalize(), size, size * 0.1, 7);
 }
 
-export function sky(scene) {
+// Where the sun sits in the sky: low, just left of the courthouse as you look up the street.
+export const SUN = new T.Vector3(-0.3, 0.105, -0.948).normalize();
+
+// Sunset sky. Near the sun: gold, then orange. Opposite it: the blue-gray shadow of the Earth with a pink band on top.
+// Clouds are lit from below on the side that faces the sun. `disc` draws the sun itself (left out of reflections).
+export function sky(scene, disc = true) {
   const mat = new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false,
-    vertexShader: "varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `varying vec3 d;
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, disc: { value: disc ? 1 : 0 } },
+    vertexShader: "varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); }", // turns with the camera but never gets closer
+    fragmentShader: `varying vec3 d; uniform vec3 sun; uniform float disc;
+      float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s;}
+      float streaks(vec2 p){ vec2 q=vec2(fbm(p*.9+3.),fbm(p+11.)); return fbm(p*vec2(.55,1.9)+q*1.5); }
       void main(){
-        vec3 v=normalize(d); float y=max(v.y,0.);
-        float west=dot(normalize(v.xz+1e-4),normalize(vec2(-.52,.85)))*.5+.5; // toward the sunset
-        float w2=west*west;
-        // Facing away from the sun: gray-violet at the horizon, a pink band above it, then lavender into blue
-        vec3 c=mix(vec3(.45,.33,.44),vec3(2.0,1.12,.55),w2);
-        c=mix(c,mix(vec3(.92,.42,.45),vec3(1.5,.86,.58),west),smoothstep(.0,.13,y));
-        c=mix(c,mix(vec3(.46,.33,.60),vec3(.80,.64,.74),west),smoothstep(.12,.34,y));
-        c=mix(c,vec3(.13,.17,.42),smoothstep(.3,.85,y));
-        vec2 p=v.xz/(y+.22)*.8; vec2 q=vec2(fbm(p+3.),fbm(p*1.1+11.));
-        float k=fbm(p*vec2(.6,1.5)+q*1.3), m=smoothstep(.42,.72,k)*smoothstep(.03,.16,y);
-        vec3 lit=mix(vec3(1.15,.46,.42),vec3(1.6,.9,.6),w2), under=vec3(.27,.22,.42);
-        c=mix(c,mix(lit,under,smoothstep(.55,.82,k)),m*.8);
+        vec3 v=normalize(d); float y=max(v.y,0.), near=max(dot(v,sun),0.);
+        float w=dot(normalize(v.xz+1e-4),normalize(sun.xz))*.5+.5, w2=w*w*w;
+        vec3 c=mix(vec3(.25,.25,.38),vec3(1.75,.46,.1),w2);                                   // horizon
+        c=mix(c,mix(vec3(.62,.33,.42),vec3(1.3,.46,.17),w2),smoothstep(.0,.09,y));
+        c=mix(c,mix(vec3(.42,.32,.5),vec3(.8,.38,.34),w2),smoothstep(.07,.22,y));
+        c=mix(c,mix(vec3(.2,.23,.44),vec3(.36,.32,.52),w),smoothstep(.18,.45,y));
+        c=mix(c,vec3(.07,.12,.31),smoothstep(.4,.95,y));
+        c+=vec3(2.,.85,.28)*pow(near,22.)*.22+vec3(3.,1.3,.4)*pow(near,220.)*.6;              // glow in the haze around the sun
+        vec2 p=v.xz/(y+.16)*.75, s2=normalize(sun.xz);
+        float k=streaks(p), ahead=streaks(p+s2*.22), m=smoothstep(.43,.63,k)*smoothstep(.015,.12,y)*(1.-smoothstep(.75,1.,y)*.6);
+        float face=clamp(.5+(k-ahead)*3.2,0.,1.), thick=smoothstep(.55,.82,k);
+        vec3 lit=mix(vec3(.95,.38,.36),vec3(2.5,1.05,.42),w2)*(1.+pow(near,10.)*1.2), dark=mix(vec3(.2,.18,.31),vec3(.5,.27,.3),w2);
+        c=mix(c,mix(dark,lit,face*(1.-thick*.6)),m*.88);
+        float edge=smoothstep(.99979,.99987,dot(v,sun)); c=mix(c,vec3(8.5,4.,1.15),edge*disc*(1.-m*.75));
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  scene.add(new T.Mesh(new T.SphereGeometry(400, 32, 20), mat));
+  const dome = new T.Mesh(new T.SphereGeometry(400, 48, 32), mat); dome.frustumCulled = false; scene.add(dome);
 }
 
 // Four painted trees for woods that are always seen from far away.
@@ -509,8 +517,8 @@ export function buildTown(scene, M, model, street) {
     g.addColorStop(0, "rgba(255,226,170,1)"); g.addColorStop(0.18, "rgba(255,196,120,.42)"); g.addColorStop(1, "rgba(255,160,80,0)");
     x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   });
-  const glow = new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.42, fog: false });
-  const pool = new T.MeshBasicMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.12, fog: false });
+  const glow = new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6, fog: false });
+  const pool = new T.MeshBasicMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.2, fog: false });
   const lamp = (x, z) => {
     k.cyl(M.iron, 0.2, 0.28, 0.5, x, 0, z, 10); k.cyl(M.iron, 0.055, 0.085, 3.4, x, 0.4, z, 8);
     k.add(M.bulb, new T.SphereGeometry(0.2, 14, 10), place(x, 4, z)); k.cyl(M.iron, 0.02, 0.19, 0.2, x, 4.16, z, 10);

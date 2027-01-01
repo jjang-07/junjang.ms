@@ -51,7 +51,7 @@ projects.forEach((p) => { p.addEventListener("pointerenter", () => pick(p)); p.a
 /* ---------- 3D or plain ---------- */
 function setPlain(plain) {
   root.classList.toggle("plain", plain);
-  toggle.textContent = plain ? "3D version" : "Plain version";
+  toggle.innerHTML = plain ? "3D<span> version</span>" : "Plain version";
 }
 async function open3D() {
   if (scene) return scene.layout();
